@@ -27,6 +27,19 @@ public class Main {
             System.out.println("5. Exit");
 
             System.out.print("Enter your choice: ");
+            
+            
+            Transaction grocery = new Transaction(
+            	    "Expense",
+            	    25.00,
+            	    "Groceries",
+            	    "Weekly shopping"
+            	);
+
+            	System.out.println("Transaction: " + grocery.getType());
+            	System.out.println("Amount: £" + grocery.getAmount());
+            	System.out.println("Category: " + grocery.getCategory());
+            	System.out.println("Description: " + grocery.getDescription());
 
             int choice = scanner.nextInt();
 
@@ -113,6 +126,10 @@ public class Main {
         }
 
         scanner.close();
+        
+        
+        
+       
 
     }
 
