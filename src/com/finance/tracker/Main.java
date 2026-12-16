@@ -11,6 +11,9 @@ public class Main {
 
         boolean running = true;
 
+        double totalIncome = 0.0;
+        double totalExpenses = 0.0;
+
         while (running) {
 
             System.out.println("================================");
@@ -30,27 +33,77 @@ public class Main {
             switch (choice) {
 
                 case 1:
-                    System.out.println("You selected: Add Income");
+
+                    System.out.print("Enter income amount: £");
+
+                    double income = scanner.nextDouble();
+
+                    if (income > 0) {
+
+                        totalIncome = totalIncome + income;
+
+                        System.out.println("Income added successfully!");
+
+                    } else {
+
+                        System.out.println("Invalid amount. Please add positive number");
+
+                    }
+
                     break;
 
                 case 2:
-                    System.out.println("You selected: Add Expense");
+
+                    System.out.print("Enter expense amount: £");
+
+                    double expense = scanner.nextDouble();
+
+                    if (expense > 0) {
+
+                        totalExpenses = totalExpenses + expense;
+
+                        System.out.println("Expense added successfully!");
+
+                    } else {
+
+                        System.out.println("Invalid amount.");
+
+                    }
+
                     break;
 
                 case 3:
-                    System.out.println("You selected: View Transactions");
+
+                    System.out.println("Transaction history coming soon!");
+
                     break;
 
                 case 4:
-                    System.out.println("You selected: Check Balance");
+
+                    double balance = totalIncome - totalExpenses;
+
+                    System.out.println("========== FINANCIAL SUMMARY ==========");
+
+                    System.out.println("Total Income: £" + totalIncome);
+
+                    System.out.println("Total Expenses: £" + totalExpenses);
+
+                    System.out.println("Remaining Balance: £" + balance);
+
+                    System.out.println("=======================================");
+
                     break;
 
                 case 5:
+
                     System.out.println("Thank you for using Personal Finance Tracker!");
+
                     running = false;
+
                     break;
 
                 default:
+
                     System.out.println("Invalid choice. Please select between 1 and 5.");
 
             }
