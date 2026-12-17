@@ -2,72 +2,49 @@
 package com.finance.tracker;
 
 import java.util.Scanner;
-import java.util.ArrayList;
-
 
 public class Main {
 
     public static void main(String[] args) {
 
+        // Create Scanner
         Scanner scanner = new Scanner(System.in);
+
+        // Create FinanceManager object
+        FinanceManager financeManager = new FinanceManager();
+
+        // Create UserInterface object
+        UserInterface userInterface = new UserInterface(scanner);
 
         boolean running = true;
 
-        // Store all transactions
-        ArrayList<Transaction> transactions = new ArrayList<>();
-
+        // Main application loop
         while (running) {
 
-            // Display application menu
-            System.out.println("================================");
-            System.out.println("   PERSONAL FINANCE TRACKER");
-            System.out.println("================================");
-            System.out.println("1. Add Income");
-            System.out.println("2. Add Expense");
-            System.out.println("3. View Transactions");
-            System.out.println("4. Check Balance");
-            System.out.println("5. Exit");
+            // Display menu
+            userInterface.displayMenu();
 
-            System.out.print("Enter your choice: ");
-
-            if (!scanner.hasNextInt()) {
-
-            	System.out.println("Invalid choice! Please select an option between 1 and 5.");
-
-                scanner.nextLine();
-
-                continue;
-            }
-
-            int choice = scanner.nextInt();
-
-            
+            // Get menu choice
+            int choice = userInterface.getMenuChoice();
 
             switch (choice) {
 
                 // ADD INCOME
                 case 1:
 
-                    System.out.println("Enter income amount:");
-                    if (!scanner.hasNextDouble()) {
+                    double income = userInterface.getAmount(
+                            "Enter income amount:"
+                    );
 
-                        System.out.println("Invalid input! Please enter a valid amount.");
+                    if (income > 0) {
 
-                        scanner.nextLine();
+                        String incomeCategory = userInterface.getText(
+                                "Enter income category:"
+                        );
 
-                        break;
-                    }
-
-                    double income = scanner.nextDouble();
-                    scanner.nextLine();
-
-                    if (Double.isFinite(income) && income > 0)  {
-
-                        System.out.println("Enter income category:");
-                        String incomeCategory = scanner.nextLine();
-
-                        System.out.println("Enter description:");
-                        String incomeDescription = scanner.nextLine();
+                        String incomeDescription = userInterface.getText(
+                                "Enter description:"
+                        );
 
                         Transaction incomeTransaction = new Transaction(
                                 "Income",
@@ -76,13 +53,9 @@ public class Main {
                                 incomeDescription
                         );
 
-                        transactions.add(incomeTransaction);
+                        financeManager.addTransaction(incomeTransaction);
 
                         System.out.println("Income added successfully!");
-
-                    } else {
-
-                        System.out.println("Invalid amount!");
                     }
 
                     break;
@@ -90,26 +63,19 @@ public class Main {
                 // ADD EXPENSE
                 case 2:
 
-                    System.out.println("Enter expense amount:");
-                    if (!scanner.hasNextDouble()) {
+                    double expense = userInterface.getAmount(
+                            "Enter expense amount:"
+                    );
 
-                        System.out.println("Invalid input! Please enter a valid amount.");
+                    if (expense > 0) {
 
-                        scanner.nextLine();
+                        String expenseCategory = userInterface.getText(
+                                "Enter expense category:"
+                        );
 
-                        break;
-                    }
-
-                    double expense = scanner.nextDouble();
-                    scanner.nextLine();
-
-                    if (Double.isFinite(expense) && expense > 0) {
-
-                        System.out.println("Enter expense category:");
-                        String expenseCategory = scanner.nextLine();
-
-                        System.out.println("Enter description:");
-                        String expenseDescription = scanner.nextLine();
+                        String expenseDescription = userInterface.getText(
+                                "Enter description:"
+                        );
 
                         Transaction expenseTransaction = new Transaction(
                                 "Expense",
@@ -118,13 +84,9 @@ public class Main {
                                 expenseDescription
                         );
 
-                        transactions.add(expenseTransaction);
+                        financeManager.addTransaction(expenseTransaction);
 
                         System.out.println("Expense added successfully!");
-
-                    } else {
-
-                        System.out.println("Invalid amount!");
                     }
 
                     break;
@@ -132,63 +94,14 @@ public class Main {
                 // VIEW TRANSACTIONS
                 case 3:
 
-                    System.out.println("\n========== TRANSACTION HISTORY ==========");
-
-                    if (transactions.isEmpty()) {
-
-                        System.out.println("No transactions found.");
-
-                    } else {
-
-                        System.out.printf("%-5s %-10s %-12s %-18s %-25s%n",
-                                "No.", "Type", "Amount", "Category", "Description");
-
-                        System.out.println("--------------------------------------------------------------------------");
-
-                        int transactionNumber = 1;
-
-                        for (Transaction transaction : transactions) {
-
-                            System.out.printf("%-5d %-10s £%-11.2f %-18s %-25s%n",
-                                    transactionNumber,
-                                    transaction.getType(),
-                                    transaction.getAmount(),
-                                    transaction.getCategory(),
-                                    transaction.getDescription());
-
-                            transactionNumber++;
-                        }
-
-                        System.out.println("--------------------------------------------------------------------------");
-                        System.out.println("Total transactions: " + transactions.size());
-                    }
+                    userInterface.displayTransactions(financeManager);
 
                     break;
 
                 // CHECK BALANCE
                 case 4:
 
-                    double totalIncome = 0;
-                    double totalExpenses = 0;
-
-                    for (Transaction transaction : transactions) {
-
-                        if (transaction.getType().equals("Income")) {
-
-                            totalIncome += transaction.getAmount();
-
-                        } else if (transaction.getType().equals("Expense")) {
-
-                            totalExpenses += transaction.getAmount();
-                        }
-                    }
-
-                    double balance = totalIncome - totalExpenses;
-
-                    System.out.println("\n========== FINANCIAL SUMMARY ==========");
-                    System.out.printf("Total Income: £%.2f%n", totalIncome);
-                    System.out.printf("Total Expenses: £%.2f%n", totalExpenses);
-                    System.out.printf("Current Balance: £%.2f%n", balance);
+                    userInterface.displayFinancialSummary(financeManager);
 
                     break;
 
@@ -201,16 +114,18 @@ public class Main {
 
                     break;
 
-                // INVALID MENU OPTION
+                // INVALID OPTION
                 default:
 
                     System.out.println("Invalid choice. Please select 1-5.");
 
+                    break;
             }
 
             System.out.println();
         }
 
+        // Close Scanner
         scanner.close();
     }
 }
