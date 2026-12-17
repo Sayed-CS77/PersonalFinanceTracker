@@ -3,13 +3,11 @@ package com.finance.tracker;
 
 public class Transaction {
 
-    // Instance variables
     private String type;
     private double amount;
     private String category;
     private String description;
 
-    // Constructor
     public Transaction(String type, double amount,
                        String category, String description) {
 
@@ -17,10 +15,8 @@ public class Transaction {
         this.amount = amount;
         this.category = category;
         this.description = description;
-
     }
 
-    // Getter methods
     public String getType() {
         return type;
     }
@@ -36,5 +32,4 @@ public class Transaction {
     public String getDescription() {
         return description;
     }
-
 }
