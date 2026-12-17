@@ -94,40 +94,46 @@ public class UserInterface {
     }
 
     // Display transaction history
-    public void displayTransactions(FinanceManager financeManager) {
 
-        System.out.println("\n========== TRANSACTION HISTORY ==========");
+ // Display transaction history
+ public void displayTransactions(FinanceManager financeManager) {
+	// Sort transactions before displaying them
+	 financeManager.sortTransactionsByDate();
 
-        if (financeManager.getTransactions().isEmpty()) {
+     System.out.println("\n================ TRANSACTION HISTORY ================");
 
-            System.out.println("No transactions found.");
+     if (financeManager.getTransactions().isEmpty()) {
 
-        } else {
+         System.out.println("No transactions found.");
 
-            System.out.printf("%-5s %-10s %-12s %-18s %-25s%n",
-                    "No.", "Type", "Amount", "Category", "Description");
+     } else {
 
-            System.out.println("--------------------------------------------------------------------------");
+         System.out.printf("%-5s %-10s %-12s %-15s %-22s %-12s%n",
+                 "No.", "Type", "Amount", "Category", "Description", "Date");
 
-            int transactionNumber = 1;
+         System.out.println("---------------------------------------------------------------------------------------");
 
-            for (Transaction transaction : financeManager.getTransactions()) {
+         int transactionNumber = 1;
 
-                System.out.printf("%-5d %-10s £%-11.2f %-18s %-25s%n",
-                        transactionNumber,
-                        transaction.getType(),
-                        transaction.getAmount(),
-                        transaction.getCategory(),
-                        transaction.getDescription());
+         for (Transaction transaction : financeManager.getTransactions()) {
 
-                transactionNumber++;
-            }
+             System.out.printf("%-5d %-10s £%-11.2f %-15s %-22s %-12s%n",
+                     transactionNumber,
+                     transaction.getType(),
+                     transaction.getAmount(),
+                     transaction.getCategory(),
+                     transaction.getDescription(),
+                     transaction.getDate());
 
-            System.out.println("--------------------------------------------------------------------------");
+             transactionNumber++;
+         }
 
-            System.out.println("Total transactions: " + financeManager.getTransactionCount());
-        }
-    }
+         System.out.println("---------------------------------------------------------------------------------------");
+
+         System.out.println("Total transactions: " + financeManager.getTransactionCount());
+     }
+ }
+
 
     // Display financial summary
     public void displayFinancialSummary(FinanceManager financeManager) {

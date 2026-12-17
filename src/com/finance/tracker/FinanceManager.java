@@ -2,6 +2,7 @@
 package com.finance.tracker;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 
 public class FinanceManager {
 
@@ -63,5 +64,13 @@ public class FinanceManager {
     public int getTransactionCount() {
 
         return transactions.size();
+    }
+    
+ // Sort transactions by date, newest first
+    public void sortTransactionsByDate() {
+
+        transactions.sort(
+                Comparator.comparing(Transaction::getDate).reversed()
+        );
     }
 }
