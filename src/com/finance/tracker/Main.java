@@ -2,17 +2,38 @@
 package com.finance.tracker;
 
 import java.util.Scanner;
+import java.util.ArrayList;
 
 public class Main {
 
     public static void main(String[] args) {
 
         Scanner scanner = new Scanner(System.in);
+        
 
         boolean running = true;
+//
+//        double totalIncome = 0.0;
+//        double totalExpenses = 0.0;
+        ArrayList<Transaction> transactions = new ArrayList<>();
+        
+        
+        
+        
+  
+        	
+        	
+        	System.out.println("\n--- Stored Transactions ---");
 
-        double totalIncome = 0.0;
-        double totalExpenses = 0.0;
+        	for (Transaction transaction : transactions) {
+
+        	    System.out.println("Type: " + transaction.getType());
+        	    System.out.println("Amount: £" + transaction.getAmount());
+        	    System.out.println("Category: " + transaction.getCategory());
+        	    System.out.println("Description: " + transaction.getDescription());
+
+        	    System.out.println("--------------------------");
+        	}
 
         while (running) {
 
@@ -45,81 +66,135 @@ public class Main {
 
             switch (choice) {
 
-                case 1:
+            case 1:
 
-                    System.out.print("Enter income amount: £");
+                System.out.println("Enter income amount:");
+                double income = scanner.nextDouble();
+                scanner.nextLine();
 
-                    double income = scanner.nextDouble();
+                if (income > 0) {
 
-                    if (income > 0) {
+                    System.out.println("Enter income category:");
+                    String incomeCategory = scanner.nextLine();
 
-                        totalIncome = totalIncome + income;
+                    System.out.println("Enter description:");
+                    String incomeDescription = scanner.nextLine();
 
-                        System.out.println("Income added successfully!");
+                    Transaction incomeTransaction = new Transaction(
+                        "Income",
+                        income,
+                        incomeCategory,
+                        incomeDescription
+                    );
 
-                    } else {
+                    transactions.add(incomeTransaction);
 
-                        System.out.println("Invalid amount. Please add positive number");
+                    System.out.println("Income added successfully!");
 
+                } else {
+                    System.out.println("Invalid amount!");
+                }
+
+                break;
+
+
+            case 2:
+
+                System.out.println("Enter expense amount:");
+                double expense = scanner.nextDouble();
+                scanner.nextLine();
+
+                if (expense > 0) {
+
+                    System.out.println("Enter expense category:");
+                    String expenseCategory = scanner.nextLine();
+
+                    System.out.println("Enter description:");
+                    String expenseDescription = scanner.nextLine();
+
+                    Transaction expenseTransaction = new Transaction(
+                        "Expense",
+                        expense,
+                        expenseCategory,
+                        expenseDescription
+                    );
+
+                    transactions.add(expenseTransaction);
+
+                    System.out.println("Expense added successfully!");
+
+                } else {
+                    System.out.println("Invalid amount!");
+                }
+
+                break;
+
+
+            case 3:
+
+                System.out.println("\n--- Transaction History ---");
+
+                if (transactions.isEmpty()) {
+
+                    System.out.println("No transactions found.");
+
+                } else {
+
+                    for (Transaction transaction : transactions) {
+
+                        System.out.println("Type: " + transaction.getType());
+                        System.out.println("Amount: £" + transaction.getAmount());
+                        System.out.println("Category: " + transaction.getCategory());
+                        System.out.println("Description: " + transaction.getDescription());
+
+                        System.out.println("--------------------------");
                     }
+                }
 
-                    break;
+                break;
 
-                case 2:
 
-                    System.out.print("Enter expense amount: £");
+            case 4:
 
-                    double expense = scanner.nextDouble();
+                double totalIncome = 0;
+                double totalExpenses = 0;
 
-                    if (expense > 0) {
+                for (Transaction transaction : transactions) {
 
-                        totalExpenses = totalExpenses + expense;
+                    if (transaction.getType().equals("Income")) {
 
-                        System.out.println("Expense added successfully!");
+                        totalIncome += transaction.getAmount();
 
-                    } else {
+                    } else if (transaction.getType().equals("Expense")) {
 
-                        System.out.println("Invalid amount.");
-
+                        totalExpenses += transaction.getAmount();
                     }
+                }
 
-                    break;
+                double balance = totalIncome - totalExpenses;
 
-                case 3:
+                System.out.println("\n--- Financial Summary ---");
+                System.out.println("Total Income: £" + totalIncome);
+                System.out.println("Total Expenses: £" + totalExpenses);
+                System.out.println("Current Balance: £" + balance);
 
-                    System.out.println("Transaction history coming soon!");
+                break;
 
-                    break;
 
-                case 4:
+            case 5:
 
-                    double balance = totalIncome - totalExpenses;
+                System.out.println("Thank you for using Personal Finance Tracker!");
 
-                    System.out.println("========== FINANCIAL SUMMARY ==========");
+                running = false;
 
-                    System.out.println("Total Income: £" + totalIncome);
+                break;
 
-                    System.out.println("Total Expenses: £" + totalExpenses);
 
-                    System.out.println("Remaining Balance: £" + balance);
+            default:
 
-                    System.out.println("=======================================");
+                System.out.println("Invalid choice. Please select 1-5.");
 
-                    break;
-
-                case 5:
-
-                    System.out.println("Thank you for using Personal Finance Tracker!");
-
-                    running = false;
-
-                    break;
-
-                default:
-
-                    System.out.println("Invalid choice. Please select between 1 and 5.");
-
-            }
+        }
 
             System.out.println();
 
