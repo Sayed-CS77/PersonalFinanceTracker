@@ -73,4 +73,44 @@ public class FinanceManager {
                 Comparator.comparing(Transaction::getDate).reversed()
         );
     }
+    
+ // Search transactions by category or description
+    public ArrayList<Transaction> searchTransactions(String keyword) {
+
+        ArrayList<Transaction> matchingTransactions = new ArrayList<>();
+
+        // Convert keyword to lowercase for case-insensitive searching
+        String searchKeyword = keyword.toLowerCase().trim();
+
+        for (Transaction transaction : transactions) {
+
+            String category = transaction.getCategory().toLowerCase();
+            String description = transaction.getDescription().toLowerCase();
+
+            if (category.contains(searchKeyword)
+                    || description.contains(searchKeyword)) {
+
+                matchingTransactions.add(transaction);
+            }
+        }
+
+        return matchingTransactions;
+    }
+    
+
+ // Delete a transaction using its ID
+    public boolean deleteTransaction(long id) {
+
+        for (int i = 0; i < transactions.size(); i++) {
+
+            if (transactions.get(i).getId() == id) {
+
+                transactions.remove(i);
+
+                return true;
+            }
+        }
+
+        return false;
+    }
 }

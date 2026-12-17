@@ -1,10 +1,13 @@
-
 package com.finance.tracker;
 
 import java.time.LocalDate;
 
 public class Transaction {
 
+    // Generate a unique ID for each transaction
+    private static long nextId = 1;
+
+    private long id;
     private String type;
     private double amount;
     private String category;
@@ -15,36 +18,36 @@ public class Transaction {
     public Transaction(String type, double amount,
                        String category, String description) {
 
+        this.id = nextId++;
+
         this.type = type;
         this.amount = amount;
         this.category = category;
         this.description = description;
 
-        // Automatically record today's date
         this.date = LocalDate.now();
     }
 
-    // Get transaction type
+    public long getId() {
+        return id;
+    }
+
     public String getType() {
         return type;
     }
 
-    // Get transaction amount
     public double getAmount() {
         return amount;
     }
 
-    // Get transaction category
     public String getCategory() {
         return category;
     }
 
-    // Get transaction description
     public String getDescription() {
         return description;
     }
 
-    // Get transaction date
     public LocalDate getDate() {
         return date;
     }

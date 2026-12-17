@@ -36,27 +36,24 @@ public class Main {
                             "Enter income amount:"
                     );
 
-                    if (income > 0) {
+                    String incomeCategory = userInterface.getText(
+                            "Enter income category:"
+                    );
 
-                        String incomeCategory = userInterface.getText(
-                                "Enter income category:"
-                        );
+                    String incomeDescription = userInterface.getText(
+                            "Enter description:"
+                    );
 
-                        String incomeDescription = userInterface.getText(
-                                "Enter description:"
-                        );
+                    Transaction incomeTransaction = new Transaction(
+                            "Income",
+                            income,
+                            incomeCategory,
+                            incomeDescription
+                    );
 
-                        Transaction incomeTransaction = new Transaction(
-                                "Income",
-                                income,
-                                incomeCategory,
-                                incomeDescription
-                        );
+                    financeManager.addTransaction(incomeTransaction);
 
-                        financeManager.addTransaction(incomeTransaction);
-
-                        System.out.println("Income added successfully!");
-                    }
+                    System.out.println("Income added successfully!");
 
                     break;
 
@@ -67,27 +64,24 @@ public class Main {
                             "Enter expense amount:"
                     );
 
-                    if (expense > 0) {
+                    String expenseCategory = userInterface.getText(
+                            "Enter expense category:"
+                    );
 
-                        String expenseCategory = userInterface.getText(
-                                "Enter expense category:"
-                        );
+                    String expenseDescription = userInterface.getText(
+                            "Enter description:"
+                    );
 
-                        String expenseDescription = userInterface.getText(
-                                "Enter description:"
-                        );
+                    Transaction expenseTransaction = new Transaction(
+                            "Expense",
+                            expense,
+                            expenseCategory,
+                            expenseDescription
+                    );
 
-                        Transaction expenseTransaction = new Transaction(
-                                "Expense",
-                                expense,
-                                expenseCategory,
-                                expenseDescription
-                        );
+                    financeManager.addTransaction(expenseTransaction);
 
-                        financeManager.addTransaction(expenseTransaction);
-
-                        System.out.println("Expense added successfully!");
-                    }
+                    System.out.println("Expense added successfully!");
 
                     break;
 
@@ -98,26 +92,42 @@ public class Main {
 
                     break;
 
-                // CHECK BALANCE
+                // VIEW FINANCIAL SUMMARY
                 case 4:
 
                     userInterface.displayFinancialSummary(financeManager);
 
                     break;
 
-                // EXIT APPLICATION
+                // SEARCH TRANSACTIONS
                 case 5:
 
-                    System.out.println("Thank you for using Personal Finance Tracker!");
+                    userInterface.searchTransactions(financeManager);
+
+                    break;
+
+                // DELETE TRANSACTION
+                case 6:
+
+                    userInterface.deleteTransaction(financeManager);
+
+                    break;
+
+                // EXIT APPLICATION
+                case 7:
 
                     running = false;
+
+                    System.out.println(
+                            "Thank you for using Personal Finance Tracker!"
+                    );
 
                     break;
 
                 // INVALID OPTION
                 default:
 
-                    System.out.println("Invalid choice. Please select 1-5.");
+                    System.out.println("Invalid option. Please try again.");
 
                     break;
             }
