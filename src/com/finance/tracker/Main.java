@@ -4,6 +4,7 @@ package com.finance.tracker;
 import java.util.Scanner;
 import java.util.ArrayList;
 
+
 public class Main {
 
     public static void main(String[] args) {
@@ -29,7 +30,18 @@ public class Main {
 
             System.out.print("Enter your choice: ");
 
+            if (!scanner.hasNextInt()) {
+
+            	System.out.println("Invalid choice! Please select an option between 1 and 5.");
+
+                scanner.nextLine();
+
+                continue;
+            }
+
             int choice = scanner.nextInt();
+
+            
 
             switch (choice) {
 
@@ -37,10 +49,19 @@ public class Main {
                 case 1:
 
                     System.out.println("Enter income amount:");
+                    if (!scanner.hasNextDouble()) {
+
+                        System.out.println("Invalid input! Please enter a valid amount.");
+
+                        scanner.nextLine();
+
+                        break;
+                    }
+
                     double income = scanner.nextDouble();
                     scanner.nextLine();
 
-                    if (income > 0) {
+                    if (Double.isFinite(income) && income > 0)  {
 
                         System.out.println("Enter income category:");
                         String incomeCategory = scanner.nextLine();
@@ -70,10 +91,19 @@ public class Main {
                 case 2:
 
                     System.out.println("Enter expense amount:");
+                    if (!scanner.hasNextDouble()) {
+
+                        System.out.println("Invalid input! Please enter a valid amount.");
+
+                        scanner.nextLine();
+
+                        break;
+                    }
+
                     double expense = scanner.nextDouble();
                     scanner.nextLine();
 
-                    if (expense > 0) {
+                    if (Double.isFinite(expense) && expense > 0) {
 
                         System.out.println("Enter expense category:");
                         String expenseCategory = scanner.nextLine();
