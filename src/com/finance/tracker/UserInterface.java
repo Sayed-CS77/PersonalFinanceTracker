@@ -3,6 +3,8 @@ package com.finance.tracker;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Scanner;
 
@@ -77,6 +79,35 @@ public class UserInterface {
             }
         }
     }
+    
+
+    // Get a valid transaction date
+    public LocalDate getDate() {
+
+        while (true) {
+
+            System.out.print(
+                    "Enter transaction date (yyyy-MM-dd): "
+            );
+
+            String input = scanner.nextLine().trim();
+
+            try {
+
+                LocalDate date = LocalDate.parse(input);
+
+                return date;
+
+            } catch (DateTimeParseException e) {
+
+                System.out.println(
+                        "Invalid date. Please use yyyy-MM-dd, "
+                        + "for example 2026-12-18."
+                );
+            }
+        }
+    }
+
 
     // Get non-empty text
     public String getText(String message) {

@@ -18,7 +18,8 @@ public class Transaction {
 
     // Constructor
     public Transaction(String type, BigDecimal amount,
-                       String category, String description) {
+                       String category, String description,
+                       LocalDate date) {
 
         this.id = nextId++;
 
@@ -26,8 +27,7 @@ public class Transaction {
         this.amount = amount;
         this.category = category;
         this.description = description;
-
-        this.date = LocalDate.now();
+        this.date = date;
     }
 
     public long getId() {

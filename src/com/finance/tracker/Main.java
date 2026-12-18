@@ -2,6 +2,7 @@
 package com.finance.tracker;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Scanner;
 
 public class Main {
@@ -45,11 +46,14 @@ public class Main {
                             "Enter description:"
                     );
 
+                    LocalDate incomeDate = userInterface.getDate();
+
                     Transaction incomeTransaction = new Transaction(
                             "Income",
                             income,
                             incomeCategory,
-                            incomeDescription
+                            incomeDescription,
+                            incomeDate
                     );
 
                     financeManager.addTransaction(incomeTransaction);
@@ -73,11 +77,14 @@ public class Main {
                             "Enter description:"
                     );
 
+                    LocalDate expenseDate = userInterface.getDate();
+
                     Transaction expenseTransaction = new Transaction(
                             "Expense",
                             expense,
                             expenseCategory,
-                            expenseDescription
+                            expenseDescription,
+                            expenseDate
                     );
 
                     financeManager.addTransaction(expenseTransaction);
