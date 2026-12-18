@@ -1,5 +1,7 @@
+
 package com.finance.tracker;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 public class Transaction {
@@ -9,13 +11,13 @@ public class Transaction {
 
     private long id;
     private String type;
-    private double amount;
+    private BigDecimal amount;
     private String category;
     private String description;
     private LocalDate date;
 
     // Constructor
-    public Transaction(String type, double amount,
+    public Transaction(String type, BigDecimal amount,
                        String category, String description) {
 
         this.id = nextId++;
@@ -36,7 +38,7 @@ public class Transaction {
         return type;
     }
 
-    public double getAmount() {
+    public BigDecimal getAmount() {
         return amount;
     }
 

@@ -1,6 +1,7 @@
 
 package com.finance.tracker;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Comparator;
 
@@ -25,14 +26,17 @@ public class FinanceManager {
     }
 
     // Calculate total income
-    public double getTotalIncome() {
+    public BigDecimal getTotalIncome() {
 
-        double totalIncome = 0;
+        BigDecimal totalIncome = BigDecimal.ZERO;
 
         for (Transaction transaction : transactions) {
 
             if (transaction.getType().equals("Income")) {
-                totalIncome += transaction.getAmount();
+
+                totalIncome = totalIncome.add(
+                        transaction.getAmount()
+                );
             }
         }
 
@@ -40,14 +44,17 @@ public class FinanceManager {
     }
 
     // Calculate total expenses
-    public double getTotalExpenses() {
+    public BigDecimal getTotalExpenses() {
 
-        double totalExpenses = 0;
+        BigDecimal totalExpenses = BigDecimal.ZERO;
 
         for (Transaction transaction : transactions) {
 
             if (transaction.getType().equals("Expense")) {
-                totalExpenses += transaction.getAmount();
+
+                totalExpenses = totalExpenses.add(
+                        transaction.getAmount()
+                );
             }
         }
 
@@ -55,31 +62,31 @@ public class FinanceManager {
     }
 
     // Calculate current balance
-    public double getBalance() {
+    public BigDecimal getBalance() {
 
-        return getTotalIncome() - getTotalExpenses();
+        return getTotalIncome().subtract(
+                getTotalExpenses()
+        );
     }
 
     // Get number of transactions
     public int getTransactionCount() {
-
         return transactions.size();
     }
-    
- // Sort transactions by date, newest first
+
+    // Sort transactions by date, newest first
     public void sortTransactionsByDate() {
 
         transactions.sort(
                 Comparator.comparing(Transaction::getDate).reversed()
         );
     }
-    
- // Search transactions by category or description
+
+    // Search transactions by category or description
     public ArrayList<Transaction> searchTransactions(String keyword) {
 
         ArrayList<Transaction> matchingTransactions = new ArrayList<>();
 
-        // Convert keyword to lowercase for case-insensitive searching
         String searchKeyword = keyword.toLowerCase().trim();
 
         for (Transaction transaction : transactions) {
@@ -96,9 +103,8 @@ public class FinanceManager {
 
         return matchingTransactions;
     }
-    
 
- // Delete a transaction using its ID
+    // Delete a transaction using its ID
     public boolean deleteTransaction(long id) {
 
         for (int i = 0; i < transactions.size(); i++) {
@@ -106,7 +112,6 @@ public class FinanceManager {
             if (transactions.get(i).getId() == id) {
 
                 transactions.remove(i);
-
                 return true;
             }
         }

@@ -1,6 +1,7 @@
 
 package com.finance.tracker;
 
+import java.math.BigDecimal;
 import java.util.Scanner;
 
 public class Main {
@@ -32,7 +33,7 @@ public class Main {
                 // ADD INCOME
                 case 1:
 
-                    double income = userInterface.getAmount(
+                    BigDecimal income = userInterface.getAmount(
                             "Enter income amount:"
                     );
 
@@ -60,7 +61,7 @@ public class Main {
                 // ADD EXPENSE
                 case 2:
 
-                    double expense = userInterface.getAmount(
+                    BigDecimal expense = userInterface.getAmount(
                             "Enter expense amount:"
                     );
 
