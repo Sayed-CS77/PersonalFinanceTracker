@@ -17,7 +17,7 @@ public class UserInterface {
         this.scanner = scanner;
     }
 
-    // Display the main menu
+   
 
     // Display the main menu
     public void displayMenu() {
@@ -30,13 +30,16 @@ public class UserInterface {
         System.out.println("5. Search Transactions");
         System.out.println("6. Delete Transaction");
         System.out.println("7. Monthly Financial Report");
-        System.out.println("8. Exit");
+        System.out.println("8. Create or Update Monthly Budget");
+        System.out.println("9. View Monthly Budgets");
+        System.out.println("10. Exit");
 
         System.out.print("Choose an option: ");
     }
 
 
-    // Get menu choice
+
+  
 
     // Get menu choice
     public int getMenuChoice() {
@@ -45,10 +48,10 @@ public class UserInterface {
 
             int choice = Integer.parseInt(scanner.nextLine().trim());
 
-            if (choice < 1 || choice > 8) {
+            if (choice < 1 || choice > 10) {
 
                 System.out.println(
-                        "Please enter a number between 1 and 8."
+                        "Please enter a number between 1 and 10."
                 );
 
                 return -1;
@@ -65,6 +68,7 @@ public class UserInterface {
             return -1;
         }
     }
+
 
 
     // Get a valid positive financial amount
@@ -399,6 +403,148 @@ public class UserInterface {
             transactionNumber++;
         }
     }
+    
+
+    // Create or update a monthly budget
+    public void createBudget(FinanceManager financeManager) {
+
+        System.out.println("\n===== CREATE MONTHLY BUDGET =====");
+
+        // Get budget category
+        String category = getText("Enter budget category:");
+
+        // Get budget month
+        YearMonth selectedMonth;
+
+        while (true) {
+
+            System.out.print(
+                    "Enter budget month (yyyy-MM), for example 2026-12: "
+            );
+
+            String input = scanner.nextLine().trim();
+
+            try {
+
+                selectedMonth = YearMonth.parse(input);
+                break;
+
+            } catch (DateTimeParseException e) {
+
+                System.out.println(
+                        "Invalid month. Please use yyyy-MM."
+                );
+            }
+        }
+
+        // Get budget amount
+        BigDecimal amount = getAmount(
+                "Enter monthly budget amount:"
+        );
+
+        // Create Budget object
+        Budget budget = new Budget(
+                category,
+                amount,
+                selectedMonth
+        );
+
+        // Save budget
+        financeManager.addOrUpdateBudget(budget);
+
+        System.out.println("\nBudget saved successfully!");
+
+        System.out.println("Category: " + category);
+        System.out.println("Month: " + selectedMonth);
+        System.out.println("Budget: £" + amount.toPlainString());
+    }
+
+    // Display monthly budgets
+    public void displayBudgets(FinanceManager financeManager) {
+
+        System.out.println("\n===== MONTHLY BUDGET REPORT =====");
+
+        // Ask for the month
+        YearMonth selectedMonth;
+
+        while (true) {
+
+            System.out.print(
+                    "Enter month (yyyy-MM), for example 2026-12: "
+            );
+
+            String input = scanner.nextLine().trim();
+
+            try {
+
+                selectedMonth = YearMonth.parse(input);
+                break;
+
+            } catch (DateTimeParseException e) {
+
+                System.out.println(
+                        "Invalid month. Please use yyyy-MM."
+                );
+            }
+        }
+
+        // Retrieve budgets
+        ArrayList<Budget> monthlyBudgets =
+                financeManager.getBudgetsForMonth(selectedMonth);
+
+        if (monthlyBudgets.isEmpty()) {
+
+            System.out.println(
+                    "No budgets found for " + selectedMonth
+            );
+
+            return;
+        }
+
+        System.out.println(
+                "\n===== BUDGETS FOR " + selectedMonth + " ====="
+        );
+
+        for (Budget budget : monthlyBudgets) {
+
+            BigDecimal spending = financeManager.getCategorySpending(
+                    budget.getCategory(),
+                    selectedMonth
+            );
+
+            BigDecimal remaining =
+                    financeManager.getBudgetRemaining(budget);
+
+            boolean exceeded =
+                    financeManager.isBudgetExceeded(budget);
+
+            System.out.println("\nCategory: " + budget.getCategory());
+
+            System.out.println(
+                    "Budget limit: £" + budget.getAmount().toPlainString()
+            );
+
+            System.out.println(
+                    "Amount spent: £" + spending.toPlainString()
+            );
+
+            System.out.println(
+                    "Remaining: £" + remaining.toPlainString()
+            );
+
+            if (exceeded) {
+
+                System.out.println("WARNING: Budget exceeded!");
+
+            } else {
+
+                System.out.println("Status: Within budget");
+            }
+
+            System.out.println("----------------------------------");
+        }
+    }
+
 
     
 }

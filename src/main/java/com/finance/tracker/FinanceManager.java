@@ -11,9 +11,14 @@ public class FinanceManager {
     // Store all transactions
     private ArrayList<Transaction> transactions;
 
+    // Store all budgets
+    private ArrayList<Budget> budgets;
+
     // Constructor
     public FinanceManager() {
+
         transactions = new ArrayList<>();
+        budgets = new ArrayList<>();
     }
 
     // Add a new transaction
@@ -137,7 +142,6 @@ public class FinanceManager {
             }
         }
 
-        // Sort newest first
         monthlyTransactions.sort(
                 Comparator.comparing(Transaction::getDate).reversed()
         );
@@ -201,5 +205,117 @@ public class FinanceManager {
     public int getMonthlyTransactionCount(YearMonth selectedMonth) {
 
         return getTransactionsForMonth(selectedMonth).size();
+    }
+
+    // ==========================================
+    // BUDGET MANAGEMENT
+    // ==========================================
+
+    // Add a new budget or update an existing budget
+    public void addOrUpdateBudget(Budget newBudget) {
+
+        for (Budget existingBudget : budgets) {
+
+            boolean sameCategory =
+                    existingBudget.getCategory().equalsIgnoreCase(
+                            newBudget.getCategory()
+                    );
+
+            boolean sameMonth =
+                    existingBudget.getMonth().equals(
+                            newBudget.getMonth()
+                    );
+
+            if (sameCategory && sameMonth) {
+
+                existingBudget.setAmount(newBudget.getAmount());
+
+                return;
+            }
+        }
+
+        budgets.add(newBudget);
+    }
+
+    // Retrieve all budgets for a selected month
+    public ArrayList<Budget> getBudgetsForMonth(YearMonth selectedMonth) {
+
+        ArrayList<Budget> monthlyBudgets = new ArrayList<>();
+
+        for (Budget budget : budgets) {
+
+            if (budget.getMonth().equals(selectedMonth)) {
+
+                monthlyBudgets.add(budget);
+            }
+        }
+
+        return monthlyBudgets;
+    }
+
+    // Find a budget for a particular category and month
+    public Budget getBudgetForCategory(
+            String category, YearMonth selectedMonth) {
+
+        for (Budget budget : budgets) {
+
+            if (budget.getCategory().equalsIgnoreCase(category)
+                    && budget.getMonth().equals(selectedMonth)) {
+
+                return budget;
+            }
+        }
+
+        return null;
+    }
+
+    // Calculate spending for a particular category and month
+    public BigDecimal getCategorySpending(
+            String category, YearMonth selectedMonth) {
+
+        BigDecimal totalSpending = BigDecimal.ZERO;
+
+        for (Transaction transaction : transactions) {
+
+            YearMonth transactionMonth =
+                    YearMonth.from(transaction.getDate());
+
+            boolean sameCategory =
+                    transaction.getCategory().equalsIgnoreCase(category);
+
+            boolean sameMonth =
+                    transactionMonth.equals(selectedMonth);
+
+            boolean isExpense =
+                    transaction.getType().equals("Expense");
+
+            if (sameCategory && sameMonth && isExpense) {
+
+                totalSpending = totalSpending.add(
+                        transaction.getAmount()
+                );
+            }
+        }
+
+        return totalSpending;
+    }
+
+    // Calculate remaining budget
+    public BigDecimal getBudgetRemaining(Budget budget) {
+
+        BigDecimal spending = getCategorySpending(
+                budget.getCategory(),
+                budget.getMonth()
+        );
+
+        return budget.getAmount().subtract(spending);
+    }
+
+    // Check whether the user has exceeded the budget
+    public boolean isBudgetExceeded(Budget budget) {
+
+        return getBudgetRemaining(budget).compareTo(
+                BigDecimal.ZERO
+        ) < 0;
     }
 }

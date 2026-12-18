@@ -129,22 +129,32 @@ public class Main {
                     break;
 
                 // EXIT APPLICATION
-                case 8:
 
-                    running = false;
+                    // CREATE OR UPDATE MONTHLY BUDGET
+                    case 8:
 
-                    System.out.println(
-                            "Thank you for using Personal Finance Tracker!"
-                    );
+                        userInterface.createBudget(financeManager);
 
-                    break;
+                        break;
 
-                // INVALID OPTION
-                default:
+                    // VIEW MONTHLY BUDGETS
+                    case 9:
 
-                    System.out.println("Invalid option. Please try again.");
+                        userInterface.displayBudgets(financeManager);
 
-                    break;
+                        break;
+
+                    // EXIT APPLICATION
+                    case 10:
+
+                        running = false;
+
+                        System.out.println(
+                                "Thank you for using Personal Finance Tracker!"
+                        );
+
+                        break;
+
             }
 
             System.out.println();
