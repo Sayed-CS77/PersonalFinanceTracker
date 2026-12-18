@@ -2,6 +2,7 @@
 package com.finance.tracker;
 
 import java.math.BigDecimal;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Comparator;
 
@@ -117,5 +118,88 @@ public class FinanceManager {
         }
 
         return false;
+    }
+
+    // Retrieve transactions belonging to a selected month
+    public ArrayList<Transaction> getTransactionsForMonth(
+            YearMonth selectedMonth) {
+
+        ArrayList<Transaction> monthlyTransactions = new ArrayList<>();
+
+        for (Transaction transaction : transactions) {
+
+            YearMonth transactionMonth =
+                    YearMonth.from(transaction.getDate());
+
+            if (transactionMonth.equals(selectedMonth)) {
+
+                monthlyTransactions.add(transaction);
+            }
+        }
+
+        // Sort newest first
+        monthlyTransactions.sort(
+                Comparator.comparing(Transaction::getDate).reversed()
+        );
+
+        return monthlyTransactions;
+    }
+
+    // Calculate income for a selected month
+    public BigDecimal getMonthlyIncome(YearMonth selectedMonth) {
+
+        BigDecimal monthlyIncome = BigDecimal.ZERO;
+
+        for (Transaction transaction : transactions) {
+
+            YearMonth transactionMonth =
+                    YearMonth.from(transaction.getDate());
+
+            if (transactionMonth.equals(selectedMonth)
+                    && transaction.getType().equals("Income")) {
+
+                monthlyIncome = monthlyIncome.add(
+                        transaction.getAmount()
+                );
+            }
+        }
+
+        return monthlyIncome;
+    }
+
+    // Calculate expenses for a selected month
+    public BigDecimal getMonthlyExpenses(YearMonth selectedMonth) {
+
+        BigDecimal monthlyExpenses = BigDecimal.ZERO;
+
+        for (Transaction transaction : transactions) {
+
+            YearMonth transactionMonth =
+                    YearMonth.from(transaction.getDate());
+
+            if (transactionMonth.equals(selectedMonth)
+                    && transaction.getType().equals("Expense")) {
+
+                monthlyExpenses = monthlyExpenses.add(
+                        transaction.getAmount()
+                );
+            }
+        }
+
+        return monthlyExpenses;
+    }
+
+    // Calculate balance for a selected month
+    public BigDecimal getMonthlyBalance(YearMonth selectedMonth) {
+
+        return getMonthlyIncome(selectedMonth).subtract(
+                getMonthlyExpenses(selectedMonth)
+        );
+    }
+
+    // Count transactions for a selected month
+    public int getMonthlyTransactionCount(YearMonth selectedMonth) {
+
+        return getTransactionsForMonth(selectedMonth).size();
     }
 }

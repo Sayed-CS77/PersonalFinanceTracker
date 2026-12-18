@@ -121,8 +121,15 @@ public class Main {
 
                     break;
 
-                // EXIT APPLICATION
+                // MONTHLY FINANCIAL REPORT
                 case 7:
+
+                    userInterface.displayMonthlyReport(financeManager);
+
+                    break;
+
+                // EXIT APPLICATION
+                case 8:
 
                     running = false;
 

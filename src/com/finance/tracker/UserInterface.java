@@ -1,9 +1,9 @@
-
 package com.finance.tracker;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Scanner;
@@ -18,6 +18,8 @@ public class UserInterface {
     }
 
     // Display the main menu
+
+    // Display the main menu
     public void displayMenu() {
 
         System.out.println("\n===== PERSONAL FINANCE TRACKER =====");
@@ -27,19 +29,28 @@ public class UserInterface {
         System.out.println("4. View Financial Summary");
         System.out.println("5. Search Transactions");
         System.out.println("6. Delete Transaction");
-        System.out.println("7. Exit");
+        System.out.println("7. Monthly Financial Report");
+        System.out.println("8. Exit");
 
         System.out.print("Choose an option: ");
     }
+
+
+    // Get menu choice
 
     // Get menu choice
     public int getMenuChoice() {
 
         try {
+
             int choice = Integer.parseInt(scanner.nextLine().trim());
 
-            if (choice < 1 || choice > 7) {
-                System.out.println("Please enter a number between 1 and 7.");
+            if (choice < 1 || choice > 8) {
+
+                System.out.println(
+                        "Please enter a number between 1 and 8."
+                );
+
                 return -1;
             }
 
@@ -47,10 +58,14 @@ public class UserInterface {
 
         } catch (NumberFormatException e) {
 
-            System.out.println("Invalid input. Please enter a whole number.");
+            System.out.println(
+                    "Invalid input. Please enter a whole number."
+            );
+
             return -1;
         }
     }
+
 
     // Get a valid positive financial amount
     public BigDecimal getAmount(String message) {
@@ -284,4 +299,106 @@ public class UserInterface {
             System.out.println("\nNo transaction found with ID: " + id);
         }
     }
+    
+
+    // Display a monthly financial report
+    public void displayMonthlyReport(FinanceManager financeManager) {
+
+        System.out.println("\n===== MONTHLY FINANCIAL REPORT =====");
+
+        YearMonth selectedMonth;
+
+        // Ask the user for a valid month
+        while (true) {
+
+            System.out.print(
+                    "Enter month (yyyy-MM), for example 2026-12: "
+            );
+
+            String input = scanner.nextLine().trim();
+
+            try {
+
+                selectedMonth = YearMonth.parse(input);
+                break;
+
+            } catch (java.time.format.DateTimeParseException e) {
+
+                System.out.println(
+                        "Invalid month. Please use yyyy-MM, "
+                        + "for example 2026-12."
+                );
+            }
+        }
+
+        // Get monthly financial figures
+        BigDecimal monthlyIncome =
+                financeManager.getMonthlyIncome(selectedMonth);
+
+        BigDecimal monthlyExpenses =
+                financeManager.getMonthlyExpenses(selectedMonth);
+
+        BigDecimal monthlyBalance =
+                financeManager.getMonthlyBalance(selectedMonth);
+
+        int transactionCount =
+                financeManager.getMonthlyTransactionCount(selectedMonth);
+
+        // Display the financial summary
+        System.out.println("\n===== REPORT FOR " + selectedMonth + " =====");
+
+        System.out.println("Total Income:    £" +
+                monthlyIncome.toPlainString());
+
+        System.out.println("Total Expenses: £" +
+                monthlyExpenses.toPlainString());
+
+        System.out.println("Monthly Balance: £" +
+                monthlyBalance.toPlainString());
+
+        System.out.println("Number of Transactions: " +
+                transactionCount);
+
+        // Retrieve transactions for the selected month
+        ArrayList<Transaction> monthlyTransactions =
+                financeManager.getTransactionsForMonth(selectedMonth);
+
+        // Display monthly transactions
+        System.out.println("\n===== MONTHLY TRANSACTIONS =====");
+
+        if (monthlyTransactions.isEmpty()) {
+
+            System.out.println(
+                    "No transactions found for this month."
+            );
+
+            return;
+        }
+
+        System.out.printf(
+                "%-5s %-5s %-10s %-12s %-15s %-22s %-12s%n",
+                "No.", "ID", "Type", "Amount", "Category",
+                "Description", "Date"
+        );
+
+        int transactionNumber = 1;
+
+        for (Transaction transaction : monthlyTransactions) {
+
+            System.out.printf(
+                    "%-5d %-5d %-10s £%-11s %-15s %-22s %-12s%n",
+                    transactionNumber,
+                    transaction.getId(),
+                    transaction.getType(),
+                    transaction.getAmount().toPlainString(),
+                    transaction.getCategory(),
+                    transaction.getDescription(),
+                    transaction.getDate()
+            );
+
+            transactionNumber++;
+        }
+    }
+
+    
 }
