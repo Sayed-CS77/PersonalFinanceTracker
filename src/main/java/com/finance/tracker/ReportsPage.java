@@ -1,6 +1,8 @@
 
 package com.finance.tracker;
 
+import java.io.File;
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.time.LocalDate;
@@ -16,6 +18,9 @@ import java.util.Map;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
@@ -24,29 +29,48 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import javafx.stage.FileChooser;
 
 public class ReportsPage extends VBox {
+
+    // ==========================================
+    // APPLICATION FIELDS
+    // ==========================================
 
     private final FinanceManager financeManager;
 
     private final DatePicker monthPicker;
 
+    // Summary labels.
     private final Label incomeValueLabel;
+
     private final Label expenseValueLabel;
+
     private final Label balanceValueLabel;
+
     private final Label transactionCountLabel;
 
+    // Report summary labels.
     private final Label categorySummaryLabel;
+
     private final Label transactionSummaryLabel;
 
+    // Tables.
     private final TableView<CategoryRow> categoryTable;
+
     private final TableView<ReportTransactionRow> transactionsTable;
 
+    // Table data.
     private final ObservableList<CategoryRow> categoryRows =
             FXCollections.observableArrayList();
 
     private final ObservableList<ReportTransactionRow> transactionRows =
             FXCollections.observableArrayList();
+
+
+    // ==========================================
+    // CONSTRUCTOR
+    // ==========================================
 
     public ReportsPage(FinanceManager financeManager) {
 
@@ -55,20 +79,26 @@ public class ReportsPage extends VBox {
         monthPicker = new DatePicker(LocalDate.now());
 
         incomeValueLabel = new Label("£0.00");
+
         expenseValueLabel = new Label("£0.00");
+
         balanceValueLabel = new Label("£0.00");
+
         transactionCountLabel = new Label("0");
 
         categorySummaryLabel = new Label();
+
         transactionSummaryLabel = new Label();
 
         categoryTable = new TableView<>();
+
         transactionsTable = new TableView<>();
 
         buildPage();
 
         refreshReport();
     }
+
 
     // ==========================================
     // BUILD THE REPORTS PAGE
@@ -79,6 +109,7 @@ public class ReportsPage extends VBox {
         setSpacing(22);
 
         getStyleClass().add("main-content");
+
 
         // Page heading.
         Label title = new Label("Financial Reports");
@@ -93,7 +124,11 @@ public class ReportsPage extends VBox {
 
         VBox heading = new VBox(5, title, subtitle);
 
-        // Month selection.
+
+        // ==========================================
+        // MONTH SELECTION
+        // ==========================================
+
         Label monthLabel = new Label("Report month:");
 
         monthPicker.setEditable(false);
@@ -112,7 +147,40 @@ public class ReportsPage extends VBox {
 
         monthControls.setAlignment(Pos.CENTER_LEFT);
 
-        // Summary cards.
+
+        // ==========================================
+        // EXPORT BUTTONS
+        // ==========================================
+
+        Button exportCsvButton = new Button("Export CSV");
+
+        Button exportPdfButton = new Button("Export PDF");
+
+        exportCsvButton.getStyleClass().add("primary-button");
+
+        exportPdfButton.getStyleClass().add("primary-button");
+
+        exportCsvButton.setOnAction(
+                event -> exportReport(false)
+        );
+
+        exportPdfButton.setOnAction(
+                event -> exportReport(true)
+        );
+
+        HBox exportControls = new HBox(
+                12,
+                exportCsvButton,
+                exportPdfButton
+        );
+
+        exportControls.setAlignment(Pos.CENTER_LEFT);
+
+
+        // ==========================================
+        // SUMMARY CARDS
+        // ==========================================
+
         HBox summaryCards = new HBox(15);
 
         VBox incomeCard = createSummaryCard(
@@ -146,24 +214,37 @@ public class ReportsPage extends VBox {
                 countCard
         );
 
-        for (javafx.scene.Node card : summaryCards.getChildren()) {
+        for (Node card : summaryCards.getChildren()) {
+
             HBox.setHgrow(card, Priority.ALWAYS);
         }
 
-        // Category spending section.
+
+        // ==========================================
+        // CATEGORY SPENDING SECTION
+        // ==========================================
+
         VBox categoryCard = createCategoryCard();
 
-        // Monthly transaction section.
+
+        // ==========================================
+        // MONTHLY TRANSACTIONS SECTION
+        // ==========================================
+
         VBox transactionsCard = createTransactionsCard();
 
+
+        // Add everything to the page.
         getChildren().addAll(
                 heading,
                 monthControls,
+                exportControls,
                 summaryCards,
                 categoryCard,
                 transactionsCard
         );
     }
+
 
     // ==========================================
     // SUMMARY CARDS
@@ -197,6 +278,7 @@ public class ReportsPage extends VBox {
         return card;
     }
 
+
     // ==========================================
     // CATEGORY SPENDING TABLE
     // ==========================================
@@ -221,6 +303,8 @@ public class ReportsPage extends VBox {
                 TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN
         );
 
+
+        // Category column.
         TableColumn<CategoryRow, String> categoryColumn =
                 new TableColumn<>("Category");
 
@@ -228,12 +312,15 @@ public class ReportsPage extends VBox {
                 new PropertyValueFactory<>("category")
         );
 
+
+        // Spending column.
         TableColumn<CategoryRow, String> spendingColumn =
                 new TableColumn<>("Total Spent");
 
         spendingColumn.setCellValueFactory(
                 new PropertyValueFactory<>("amount")
         );
+
 
         categoryTable.getColumns().addAll(
                 categoryColumn,
@@ -255,6 +342,7 @@ public class ReportsPage extends VBox {
         return card;
     }
 
+
     // ==========================================
     // MONTHLY TRANSACTIONS TABLE
     // ==========================================
@@ -265,7 +353,9 @@ public class ReportsPage extends VBox {
 
         card.getStyleClass().add("card");
 
-        Label title = new Label("Transactions for Selected Month");
+        Label title = new Label(
+                "Transactions for Selected Month"
+        );
 
         title.getStyleClass().add("section-title");
 
@@ -279,6 +369,8 @@ public class ReportsPage extends VBox {
                 TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN
         );
 
+
+        // Date column.
         TableColumn<ReportTransactionRow, String> dateColumn =
                 new TableColumn<>("Date");
 
@@ -286,6 +378,8 @@ public class ReportsPage extends VBox {
                 new PropertyValueFactory<>("date")
         );
 
+
+        // Description column.
         TableColumn<ReportTransactionRow, String> descriptionColumn =
                 new TableColumn<>("Description");
 
@@ -293,6 +387,8 @@ public class ReportsPage extends VBox {
                 new PropertyValueFactory<>("description")
         );
 
+
+        // Category column.
         TableColumn<ReportTransactionRow, String> categoryColumn =
                 new TableColumn<>("Category");
 
@@ -300,6 +396,8 @@ public class ReportsPage extends VBox {
                 new PropertyValueFactory<>("category")
         );
 
+
+        // Type column.
         TableColumn<ReportTransactionRow, String> typeColumn =
                 new TableColumn<>("Type");
 
@@ -307,12 +405,15 @@ public class ReportsPage extends VBox {
                 new PropertyValueFactory<>("type")
         );
 
+
+        // Amount column.
         TableColumn<ReportTransactionRow, String> amountColumn =
                 new TableColumn<>("Amount");
 
         amountColumn.setCellValueFactory(
                 new PropertyValueFactory<>("amount")
         );
+
 
         transactionsTable.getColumns().addAll(
                 dateColumn,
@@ -339,6 +440,7 @@ public class ReportsPage extends VBox {
         return card;
     }
 
+
     // ==========================================
     // REFRESH THE MONTHLY REPORT
     // ==========================================
@@ -363,7 +465,8 @@ public class ReportsPage extends VBox {
         YearMonth selectedMonth =
                 YearMonth.from(monthPicker.getValue());
 
-        // Calculate monthly totals using FinanceManager.
+
+        // Calculate monthly totals.
         BigDecimal income =
                 financeManager.getMonthlyIncome(selectedMonth);
 
@@ -376,18 +479,26 @@ public class ReportsPage extends VBox {
         int transactionCount =
                 financeManager.getMonthlyTransactionCount(selectedMonth);
 
+
         // Update summary cards.
-        incomeValueLabel.setText(formatCurrency(income));
+        incomeValueLabel.setText(
+                formatCurrency(income)
+        );
 
-        expenseValueLabel.setText(formatCurrency(expenses));
+        expenseValueLabel.setText(
+                formatCurrency(expenses)
+        );
 
-        balanceValueLabel.setText(formatCurrency(balance));
+        balanceValueLabel.setText(
+                formatCurrency(balance)
+        );
 
         transactionCountLabel.setText(
                 String.valueOf(transactionCount)
         );
 
-        // Retrieve transactions for the selected month.
+
+        // Retrieve monthly transactions.
         ArrayList<Transaction> monthlyTransactions =
                 financeManager.getTransactionsForMonth(selectedMonth);
 
@@ -395,13 +506,18 @@ public class ReportsPage extends VBox {
                 Comparator.comparing(Transaction::getDate).reversed()
         );
 
-        // Calculate expense totals by category.
+
+        // ==========================================
+        // CALCULATE SPENDING BY CATEGORY
+        // ==========================================
+
         Map<String, CategoryTotal> categoryTotals =
                 new HashMap<>();
 
         for (Transaction transaction : monthlyTransactions) {
 
             if (!transaction.getType().equals("Expense")) {
+
                 continue;
             }
 
@@ -432,7 +548,8 @@ public class ReportsPage extends VBox {
                     );
         }
 
-        // Sort categories by amount spent, highest first.
+
+        // Sort categories by spending, highest first.
         List<CategoryTotal> sortedCategoryTotals =
                 new ArrayList<>(categoryTotals.values());
 
@@ -441,6 +558,7 @@ public class ReportsPage extends VBox {
                         (CategoryTotal item) -> item.amount
                 ).reversed()
         );
+
 
         // Populate category table.
         for (CategoryTotal item : sortedCategoryTotals) {
@@ -461,7 +579,11 @@ public class ReportsPage extends VBox {
                 )
         );
 
-        // Populate monthly transactions table.
+
+        // ==========================================
+        // POPULATE MONTHLY TRANSACTIONS TABLE
+        // ==========================================
+
         DateTimeFormatter dateFormatter =
                 DateTimeFormatter.ofPattern("dd MMM yyyy");
 
@@ -499,6 +621,134 @@ public class ReportsPage extends VBox {
         );
     }
 
+
+    // ==========================================
+    // EXPORT MONTHLY REPORT
+    // ==========================================
+
+    private void exportReport(boolean pdf) {
+
+        if (monthPicker.getValue() == null) {
+
+            showExportMessage(
+                    Alert.AlertType.ERROR,
+                    "Month Required",
+                    "Please select a report month."
+            );
+
+            return;
+        }
+
+        YearMonth selectedMonth =
+                YearMonth.from(monthPicker.getValue());
+
+        String extension = pdf ? ".pdf" : ".csv";
+
+        FileChooser fileChooser = new FileChooser();
+
+        fileChooser.setTitle(
+                pdf
+                ? "Export Financial Report as PDF"
+                : "Export Financial Report as CSV"
+        );
+
+        fileChooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter(
+                        pdf ? "PDF Files" : "CSV Files",
+                        "*" + extension
+                )
+        );
+
+        fileChooser.setInitialFileName(
+                "finance-report-" + selectedMonth + extension
+        );
+
+        File selectedFile =
+                fileChooser.showSaveDialog(getScene().getWindow());
+
+
+        // User cancelled the save dialog.
+        if (selectedFile == null) {
+
+            return;
+        }
+
+
+        // Add the extension if the user omitted it.
+        String fileName = selectedFile.getName()
+                .toLowerCase(Locale.ROOT);
+
+        if (!fileName.endsWith(extension)) {
+
+            selectedFile = new File(
+                    selectedFile.getParentFile(),
+                    selectedFile.getName() + extension
+            );
+        }
+
+
+        // Export selected format.
+        try {
+
+            if (pdf) {
+
+                ReportExportService.exportPdf(
+                        selectedFile.toPath(),
+                        financeManager,
+                        selectedMonth
+                );
+
+            } else {
+
+                ReportExportService.exportCsv(
+                        selectedFile.toPath(),
+                        financeManager,
+                        selectedMonth
+                );
+            }
+
+            showExportMessage(
+                    Alert.AlertType.INFORMATION,
+                    "Export Successful",
+                    "Your report has been saved successfully:\n\n"
+                    + selectedFile.getAbsolutePath()
+            );
+
+        } catch (IOException exception) {
+
+            exception.printStackTrace();
+
+            showExportMessage(
+                    Alert.AlertType.ERROR,
+                    "Export Failed",
+                    "The report could not be saved.\n\n"
+                    + exception.getMessage()
+            );
+        }
+    }
+
+
+    // ==========================================
+    // EXPORT NOTIFICATION
+    // ==========================================
+
+    private void showExportMessage(
+            Alert.AlertType type,
+            String title,
+            String message) {
+
+        Alert alert = new Alert(type);
+
+        alert.setTitle(title);
+
+        alert.setHeaderText(title);
+
+        alert.setContentText(message);
+
+        alert.showAndWait();
+    }
+
+
     // ==========================================
     // CURRENCY FORMATTING
     // ==========================================
@@ -510,6 +760,7 @@ public class ReportsPage extends VBox {
 
         return formatter.format(amount);
     }
+
 
     // ==========================================
     // CATEGORY TOTAL DATA
@@ -531,6 +782,7 @@ public class ReportsPage extends VBox {
         }
     }
 
+
     // ==========================================
     // CATEGORY TABLE ROW
     // ==========================================
@@ -541,7 +793,9 @@ public class ReportsPage extends VBox {
 
         private final String amount;
 
-        public CategoryRow(String category, String amount) {
+        public CategoryRow(
+                String category,
+                String amount) {
 
             this.category = category;
 
@@ -549,13 +803,16 @@ public class ReportsPage extends VBox {
         }
 
         public String getCategory() {
+
             return category;
         }
 
         public String getAmount() {
+
             return amount;
         }
     }
+
 
     // ==========================================
     // TRANSACTION TABLE ROW
@@ -592,22 +849,27 @@ public class ReportsPage extends VBox {
         }
 
         public String getDate() {
+
             return date;
         }
 
         public String getDescription() {
+
             return description;
         }
 
         public String getCategory() {
+
             return category;
         }
 
         public String getType() {
+
             return type;
         }
 
         public String getAmount() {
+
             return amount;
         }
     }
