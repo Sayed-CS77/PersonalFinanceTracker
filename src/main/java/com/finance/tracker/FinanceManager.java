@@ -2,36 +2,115 @@
 package com.finance.tracker;
 
 import java.math.BigDecimal;
+import java.sql.SQLException;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Comparator;
 
 public class FinanceManager {
 
-    // Store all transactions
-    private ArrayList<Transaction> transactions;
+    // Store all transactions in memory.
+    private final ArrayList<Transaction> transactions;
 
-    // Store all budgets
-    private ArrayList<Budget> budgets;
+    // Store all budgets in memory.
+    private final ArrayList<Budget> budgets;
 
-    // Constructor
+    // Repositories connect the application to SQLite.
+    private final TransactionRepository transactionRepository;
+    private final BudgetRepository budgetRepository;
+
+    // Default constructor for use without database storage.
     public FinanceManager() {
+        this(null, null);
+    }
+
+    // Constructor for transaction database storage.
+    public FinanceManager(TransactionRepository transactionRepository) {
+        this(transactionRepository, null);
+    }
+
+    // Constructor for both transaction and budget database storage.
+    public FinanceManager(
+            TransactionRepository transactionRepository,
+            BudgetRepository budgetRepository) {
 
         transactions = new ArrayList<>();
         budgets = new ArrayList<>();
+
+        this.transactionRepository = transactionRepository;
+        this.budgetRepository = budgetRepository;
+
+        // Load saved transactions from SQLite.
+        if (transactionRepository != null) {
+            try {
+                transactions.addAll(
+                        transactionRepository.getAllTransactions()
+                );
+
+                System.out.println(
+                        "Loaded " + transactions.size()
+                                + " transactions from the database."
+                );
+
+            } catch (SQLException exception) {
+                throw new IllegalStateException(
+                        "Could not load transactions from the database.",
+                        exception
+                );
+            }
+        }
+
+        // Load saved budgets from SQLite.
+        if (budgetRepository != null) {
+            try {
+                budgets.addAll(
+                        budgetRepository.getAllBudgets()
+                );
+
+                System.out.println(
+                        "Loaded " + budgets.size()
+                                + " budgets from the database."
+                );
+
+            } catch (SQLException exception) {
+                throw new IllegalStateException(
+                        "Could not load budgets from the database.",
+                        exception
+                );
+            }
+        }
     }
 
-    // Add a new transaction
+    // ==========================================
+    // TRANSACTION MANAGEMENT
+    // ==========================================
+
+    // Add a new transaction.
     public void addTransaction(Transaction transaction) {
+
+        // Save the transaction to SQLite first.
+        if (transactionRepository != null) {
+            try {
+                transactionRepository.saveTransaction(transaction);
+
+            } catch (SQLException exception) {
+                throw new IllegalStateException(
+                        "Could not save the transaction.",
+                        exception
+                );
+            }
+        }
+
+        // Add it to the in-memory list.
         transactions.add(transaction);
     }
 
-    // Retrieve all transactions
+    // Retrieve all transactions.
     public ArrayList<Transaction> getTransactions() {
         return transactions;
     }
 
-    // Calculate total income
+    // Calculate total income.
     public BigDecimal getTotalIncome() {
 
         BigDecimal totalIncome = BigDecimal.ZERO;
@@ -49,7 +128,7 @@ public class FinanceManager {
         return totalIncome;
     }
 
-    // Calculate total expenses
+    // Calculate total expenses.
     public BigDecimal getTotalExpenses() {
 
         BigDecimal totalExpenses = BigDecimal.ZERO;
@@ -67,7 +146,7 @@ public class FinanceManager {
         return totalExpenses;
     }
 
-    // Calculate current balance
+    // Calculate current balance.
     public BigDecimal getBalance() {
 
         return getTotalIncome().subtract(
@@ -75,12 +154,12 @@ public class FinanceManager {
         );
     }
 
-    // Get number of transactions
+    // Get the total number of transactions.
     public int getTransactionCount() {
         return transactions.size();
     }
 
-    // Sort transactions by date, newest first
+    // Sort transactions by date, newest first.
     public void sortTransactionsByDate() {
 
         transactions.sort(
@@ -88,7 +167,7 @@ public class FinanceManager {
         );
     }
 
-    // Search transactions by category or description
+    // Search transactions by category or description.
     public ArrayList<Transaction> searchTransactions(String keyword) {
 
         ArrayList<Transaction> matchingTransactions = new ArrayList<>();
@@ -110,9 +189,28 @@ public class FinanceManager {
         return matchingTransactions;
     }
 
-    // Delete a transaction using its ID
+    // Delete a transaction using its ID.
     public boolean deleteTransaction(long id) {
 
+        // Delete the transaction from SQLite first.
+        if (transactionRepository != null) {
+            try {
+                boolean deleted =
+                        transactionRepository.deleteTransaction(id);
+
+                if (!deleted) {
+                    return false;
+                }
+
+            } catch (SQLException exception) {
+                throw new IllegalStateException(
+                        "Could not delete the transaction.",
+                        exception
+                );
+            }
+        }
+
+        // Remove the transaction from memory.
         for (int i = 0; i < transactions.size(); i++) {
 
             if (transactions.get(i).getId() == id) {
@@ -125,7 +223,7 @@ public class FinanceManager {
         return false;
     }
 
-    // Retrieve transactions belonging to a selected month
+    // Retrieve transactions belonging to a selected month.
     public ArrayList<Transaction> getTransactionsForMonth(
             YearMonth selectedMonth) {
 
@@ -149,7 +247,7 @@ public class FinanceManager {
         return monthlyTransactions;
     }
 
-    // Calculate income for a selected month
+    // Calculate income for a selected month.
     public BigDecimal getMonthlyIncome(YearMonth selectedMonth) {
 
         BigDecimal monthlyIncome = BigDecimal.ZERO;
@@ -171,7 +269,7 @@ public class FinanceManager {
         return monthlyIncome;
     }
 
-    // Calculate expenses for a selected month
+    // Calculate expenses for a selected month.
     public BigDecimal getMonthlyExpenses(YearMonth selectedMonth) {
 
         BigDecimal monthlyExpenses = BigDecimal.ZERO;
@@ -193,7 +291,7 @@ public class FinanceManager {
         return monthlyExpenses;
     }
 
-    // Calculate balance for a selected month
+    // Calculate the balance for a selected month.
     public BigDecimal getMonthlyBalance(YearMonth selectedMonth) {
 
         return getMonthlyIncome(selectedMonth).subtract(
@@ -201,7 +299,7 @@ public class FinanceManager {
         );
     }
 
-    // Count transactions for a selected month
+    // Count transactions for a selected month.
     public int getMonthlyTransactionCount(YearMonth selectedMonth) {
 
         return getTransactionsForMonth(selectedMonth).size();
@@ -211,9 +309,23 @@ public class FinanceManager {
     // BUDGET MANAGEMENT
     // ==========================================
 
-    // Add a new budget or update an existing budget
+    // Add a new budget or update an existing budget.
     public void addOrUpdateBudget(Budget newBudget) {
 
+        // Save the budget to SQLite first.
+        if (budgetRepository != null) {
+            try {
+                budgetRepository.saveBudget(newBudget);
+
+            } catch (SQLException exception) {
+                throw new IllegalStateException(
+                        "Could not save the budget.",
+                        exception
+                );
+            }
+        }
+
+        // Update an existing budget in memory.
         for (Budget existingBudget : budgets) {
 
             boolean sameCategory =
@@ -234,10 +346,11 @@ public class FinanceManager {
             }
         }
 
+        // Add a new budget if one does not already exist.
         budgets.add(newBudget);
     }
 
-    // Retrieve all budgets for a selected month
+    // Retrieve all budgets for a selected month.
     public ArrayList<Budget> getBudgetsForMonth(YearMonth selectedMonth) {
 
         ArrayList<Budget> monthlyBudgets = new ArrayList<>();
@@ -253,7 +366,7 @@ public class FinanceManager {
         return monthlyBudgets;
     }
 
-    // Find a budget for a particular category and month
+    // Find a budget for a particular category and month.
     public Budget getBudgetForCategory(
             String category, YearMonth selectedMonth) {
 
@@ -269,7 +382,7 @@ public class FinanceManager {
         return null;
     }
 
-    // Calculate spending for a particular category and month
+    // Calculate spending for a particular category and month.
     public BigDecimal getCategorySpending(
             String category, YearMonth selectedMonth) {
 
@@ -300,7 +413,7 @@ public class FinanceManager {
         return totalSpending;
     }
 
-    // Calculate remaining budget
+    // Calculate the remaining budget.
     public BigDecimal getBudgetRemaining(Budget budget) {
 
         BigDecimal spending = getCategorySpending(
@@ -311,7 +424,7 @@ public class FinanceManager {
         return budget.getAmount().subtract(spending);
     }
 
-    // Check whether the user has exceeded the budget
+    // Check whether a budget has been exceeded.
     public boolean isBudgetExceeded(Budget budget) {
 
         return getBudgetRemaining(budget).compareTo(
