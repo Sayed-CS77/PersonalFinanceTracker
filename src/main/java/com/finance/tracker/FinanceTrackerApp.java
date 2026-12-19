@@ -187,6 +187,24 @@ public class FinanceTrackerApp extends Application {
 
         // Budget navigation.
         
+     // Reports navigation.
+        reportsButton.setOnAction(event -> {
+
+            setActiveNavigation(
+                    reportsButton,
+                    dashboardButton,
+                    transactionsButton,
+                    budgetsButton,
+                    reportsButton,
+                    settingsButton
+            );
+
+            ReportsPage reportsPage =
+                    new ReportsPage(financeManager);
+
+            showPage(root, reportsPage);
+        });
+        
         
      // Transactions navigation.
         transactionsButton.setOnAction(event -> {
