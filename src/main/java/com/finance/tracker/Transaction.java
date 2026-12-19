@@ -6,7 +6,7 @@ import java.time.LocalDate;
 
 public class Transaction {
 
-    // Generate a unique ID for each transaction
+    // Generate unique transaction IDs
     private static long nextId = 1;
 
     private long id;
@@ -16,10 +16,13 @@ public class Transaction {
     private String description;
     private LocalDate date;
 
-    // Constructor
-    public Transaction(String type, BigDecimal amount,
-                       String category, String description,
-                       LocalDate date) {
+    // Constructor for creating a new transaction
+    public Transaction(
+            String type,
+            BigDecimal amount,
+            String category,
+            String description,
+            LocalDate date) {
 
         this.id = nextId++;
 
@@ -28,6 +31,28 @@ public class Transaction {
         this.category = category;
         this.description = description;
         this.date = date;
+    }
+
+    // Constructor for loading an existing database transaction
+    public Transaction(
+            long id,
+            String type,
+            BigDecimal amount,
+            String category,
+            String description,
+            LocalDate date) {
+
+        this.id = id;
+        this.type = type;
+        this.amount = amount;
+        this.category = category;
+        this.description = description;
+        this.date = date;
+
+        // Ensure future IDs do not conflict with existing IDs
+        if (id >= nextId) {
+            nextId = id + 1;
+        }
     }
 
     public long getId() {

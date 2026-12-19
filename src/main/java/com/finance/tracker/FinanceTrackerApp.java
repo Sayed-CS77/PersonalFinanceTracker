@@ -186,10 +186,13 @@ public class FinanceTrackerApp extends Application {
         });
 
         // Budget navigation.
-        budgetsButton.setOnAction(event -> {
+        
+        
+     // Transactions navigation.
+        transactionsButton.setOnAction(event -> {
 
             setActiveNavigation(
-                    budgetsButton,
+                    transactionsButton,
                     dashboardButton,
                     transactionsButton,
                     budgetsButton,
@@ -197,10 +200,10 @@ public class FinanceTrackerApp extends Application {
                     settingsButton
             );
 
-            BudgetPage budgetPage =
-                    new BudgetPage(financeManager);
+            TransactionsPage transactionsPage =
+                    new TransactionsPage(financeManager);
 
-            showPage(root, budgetPage);
+            showPage(root, transactionsPage);
         });
 
         sidebar.getChildren().addAll(
