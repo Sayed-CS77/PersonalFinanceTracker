@@ -1,9 +1,15 @@
 
 package com.finance.tracker;
 
+import java.math.BigDecimal;
+import java.text.NumberFormat;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
+import java.util.Optional;
+
 import javafx.application.Application;
 import javafx.collections.FXCollections;
-
+import javafx.collections.ObservableList;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Scene;
@@ -25,35 +31,55 @@ import javafx.stage.Stage;
 
 public class FinanceTrackerApp extends Application {
 
+    // Existing finance management system
+    private final FinanceManager financeManager = new FinanceManager();
+
+    // Dashboard summary labels
+    private Label balanceValueLabel;
+    private Label incomeValueLabel;
+    private Label expenseValueLabel;
+
+    // Transactions table and its data
+    private TableView<TransactionRow> transactionsTable;
+
+    private final ObservableList<TransactionRow> transactionRows =
+            FXCollections.observableArrayList();
+
     @Override
     public void start(Stage primaryStage) {
 
         // Main application layout
         BorderPane root = new BorderPane();
 
-        // Create the sidebar and dashboard
         VBox sidebar = createSidebar();
         VBox dashboard = createDashboard();
 
-        // Make dashboard scrollable
+        // Make the dashboard scrollable
         ScrollPane scrollPane = new ScrollPane(dashboard);
-        scrollPane.setFitToWidth(true);
-        scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
 
-        // Place sections in the main window
+        scrollPane.setFitToWidth(true);
+        scrollPane.setHbarPolicy(
+                ScrollPane.ScrollBarPolicy.NEVER
+        );
+
         root.setLeft(sidebar);
         root.setCenter(scrollPane);
 
         // Create the scene
         Scene scene = new Scene(root, 1200, 800);
 
-        // Load the dashboard stylesheet
-        var stylesheet = getClass().getResource("/css/dashboard.css");
+        // Load dashboard CSS
+        var stylesheet =
+                getClass().getResource("/css/dashboard.css");
 
         if (stylesheet != null) {
-            scene.getStylesheets().add(stylesheet.toExternalForm());
+            scene.getStylesheets().add(
+                    stylesheet.toExternalForm()
+            );
         } else {
-            System.out.println("Error: dashboard.css could not be found.");
+            System.out.println(
+                    "Error: dashboard.css could not be found."
+            );
         }
 
         // Configure application window
@@ -68,16 +94,26 @@ public class FinanceTrackerApp extends Application {
     private VBox createSidebar() {
 
         VBox sidebar = new VBox(12);
+
         sidebar.getStyleClass().add("sidebar");
 
         Label appName = new Label("Finance Tracker");
         appName.getStyleClass().add("app-name");
 
-        Button dashboardButton = createNavigationButton("Dashboard", true);
-        Button transactionsButton = createNavigationButton("Transactions", false);
-        Button budgetsButton = createNavigationButton("Budgets", false);
-        Button reportsButton = createNavigationButton("Reports", false);
-        Button settingsButton = createNavigationButton("Settings", false);
+        Button dashboardButton =
+                createNavigationButton("Dashboard", true);
+
+        Button transactionsButton =
+                createNavigationButton("Transactions", false);
+
+        Button budgetsButton =
+                createNavigationButton("Budgets", false);
+
+        Button reportsButton =
+                createNavigationButton("Reports", false);
+
+        Button settingsButton =
+                createNavigationButton("Settings", false);
 
         sidebar.getChildren().addAll(
                 appName,
@@ -91,10 +127,12 @@ public class FinanceTrackerApp extends Application {
         return sidebar;
     }
 
-    // Create navigation button
-    private Button createNavigationButton(String text, boolean active) {
+    // Create navigation buttons
+    private Button createNavigationButton(
+            String text, boolean active) {
 
         Button button = new Button(text);
+
         button.getStyleClass().add("nav-button");
 
         if (active) {
@@ -106,10 +144,11 @@ public class FinanceTrackerApp extends Application {
         return button;
     }
 
-    // Create main dashboard
+    // Create the main dashboard
     private VBox createDashboard() {
 
         VBox content = new VBox(22);
+
         content.getStyleClass().add("main-content");
 
         // Dashboard heading
@@ -119,27 +158,41 @@ public class FinanceTrackerApp extends Application {
         Label subtitle = new Label(
                 "Welcome to your personal finance dashboard."
         );
+
         subtitle.getStyleClass().add("subtitle");
 
         VBox heading = new VBox(5, title, subtitle);
 
-        // Financial summary cards
+        // Create summary values
+        balanceValueLabel = new Label("£0.00");
+        incomeValueLabel = new Label("£0.00");
+        expenseValueLabel = new Label("£0.00");
+
+        // Summary cards
         HBox summaryCards = new HBox(15);
 
         VBox balanceCard = createSummaryCard(
-                "Total Balance", "£4,250.00", "Your current balance"
+                "Total Balance",
+                balanceValueLabel,
+                "All recorded transactions"
         );
 
         VBox incomeCard = createSummaryCard(
-                "Total Income", "£5,500.00", "This month"
+                "Total Income",
+                incomeValueLabel,
+                "All recorded income"
         );
 
         VBox expenseCard = createSummaryCard(
-                "Total Expenses", "£1,250.00", "This month"
+                "Total Expenses",
+                expenseValueLabel,
+                "All recorded expenses"
         );
 
         summaryCards.getChildren().addAll(
-                balanceCard, incomeCard, expenseCard
+                balanceCard,
+                incomeCard,
+                expenseCard
         );
 
         for (Node card : summaryCards.getChildren()) {
@@ -149,7 +202,7 @@ public class FinanceTrackerApp extends Application {
         // Chart
         VBox chartCard = createChartCard();
 
-        // Transactions table
+        // Recent transactions
         VBox transactionsCard = createTransactionsCard();
 
         content.getChildren().addAll(
@@ -159,39 +212,50 @@ public class FinanceTrackerApp extends Application {
                 transactionsCard
         );
 
+        // Load current finance information
+        refreshDashboard();
+
         return content;
     }
 
-    // Create financial summary card
+    // Create a financial summary card
     private VBox createSummaryCard(
-            String title, String value, String note) {
+            String title,
+            Label value,
+            String note) {
 
         VBox card = new VBox(12);
+
         card.getStyleClass().add("card");
 
         Label cardTitle = new Label(title);
         cardTitle.getStyleClass().add("card-title");
 
-        Label cardValue = new Label(value);
-        cardValue.getStyleClass().add("card-value");
+        value.getStyleClass().add("card-value");
 
         Label cardNote = new Label(note);
         cardNote.getStyleClass().add("card-note");
 
         card.getChildren().addAll(
-                cardTitle, cardValue, cardNote
+                cardTitle,
+                value,
+                cardNote
         );
 
         return card;
     }
 
-    // Create income and expenses chart
+    // Create the income and expenses chart
     private VBox createChartCard() {
 
         VBox card = new VBox(15);
+
         card.getStyleClass().add("card");
 
-        Label title = new Label("Income vs Expenses");
+        Label title = new Label(
+                "Income vs Expenses (illustrative data)"
+        );
+
         title.getStyleClass().add("section-title");
 
         CategoryAxis xAxis = new CategoryAxis();
@@ -208,7 +272,7 @@ public class FinanceTrackerApp extends Application {
         chart.setPrefHeight(280);
         chart.setCategoryGap(30);
 
-        // Income data
+        // Illustrative income data
         XYChart.Series<String, Number> incomeSeries =
                 new XYChart.Series<>();
 
@@ -217,17 +281,20 @@ public class FinanceTrackerApp extends Application {
         incomeSeries.getData().add(
                 new XYChart.Data<>("September", 3500)
         );
+
         incomeSeries.getData().add(
                 new XYChart.Data<>("October", 4200)
         );
+
         incomeSeries.getData().add(
                 new XYChart.Data<>("November", 3900)
         );
+
         incomeSeries.getData().add(
                 new XYChart.Data<>("December", 5500)
         );
 
-        // Expenses data
+        // Illustrative expense data
         XYChart.Series<String, Number> expenseSeries =
                 new XYChart.Series<>();
 
@@ -236,12 +303,15 @@ public class FinanceTrackerApp extends Application {
         expenseSeries.getData().add(
                 new XYChart.Data<>("September", 1800)
         );
+
         expenseSeries.getData().add(
                 new XYChart.Data<>("October", 2200)
         );
+
         expenseSeries.getData().add(
                 new XYChart.Data<>("November", 1600)
         );
+
         expenseSeries.getData().add(
                 new XYChart.Data<>("December", 1250)
         );
@@ -258,18 +328,21 @@ public class FinanceTrackerApp extends Application {
     private VBox createTransactionsCard() {
 
         VBox card = new VBox(15);
+
         card.getStyleClass().add("card");
 
         Label title = new Label("Recent Transactions");
         title.getStyleClass().add("section-title");
 
-        TableView<TransactionRow> table = new TableView<>();
+        transactionsTable = new TableView<>();
 
-        table.setPlaceholder(
-                new Label("No transactions available.")
+        transactionsTable.setPlaceholder(
+                new Label(
+                        "No transactions yet. Select + Add Transaction to begin."
+                )
         );
 
-        table.setColumnResizePolicy(
+        transactionsTable.setColumnResizePolicy(
                 TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN
         );
 
@@ -313,62 +386,123 @@ public class FinanceTrackerApp extends Application {
                 new PropertyValueFactory<>("amount")
         );
 
-        table.getColumns().add(dateColumn);
-        table.getColumns().add(descriptionColumn);
-        table.getColumns().add(categoryColumn);
-        table.getColumns().add(typeColumn);
-        table.getColumns().add(amountColumn);
+        // Add columns individually
+        transactionsTable.getColumns().add(dateColumn);
+        transactionsTable.getColumns().add(descriptionColumn);
+        transactionsTable.getColumns().add(categoryColumn);
+        transactionsTable.getColumns().add(typeColumn);
+        transactionsTable.getColumns().add(amountColumn);
 
-        // Temporary demonstration transactions
-        table.setItems(
-                FXCollections.observableArrayList(
-                        new TransactionRow(
-                                "18 Dec 2026",
-                                "Part-time salary",
-                                "Salary",
-                                "Income",
-                                "+£1,500.00"
-                        ),
-                        new TransactionRow(
-                                "17 Dec 2026",
-                                "Supermarket shopping",
-                                "Groceries",
-                                "Expense",
-                                "-£75.00"
-                        ),
-                        new TransactionRow(
-                                "15 Dec 2026",
-                                "Monthly rent",
-                                "Housing",
-                                "Expense",
-                                "-£650.00"
-                        ),
-                        new TransactionRow(
-                                "12 Dec 2026",
-                                "Freelance work",
-                                "Other income",
-                                "Income",
-                                "+£400.00"
-                        )
-                )
-        );
+        transactionsTable.setItems(transactionRows);
 
         // Add transaction button
         Button addButton = new Button("+ Add Transaction");
+
         addButton.getStyleClass().add("primary-button");
 
-        HBox headingRow = new HBox(15, title, addButton);
+        // Connect the button to the transaction form
+        addButton.setOnAction(event -> openAddTransactionDialog(card));
+
+        HBox headingRow = new HBox(
+                15,
+                title,
+                addButton
+        );
+
         headingRow.setAlignment(Pos.CENTER_LEFT);
+
         HBox.setHgrow(title, Priority.ALWAYS);
+        VBox.setVgrow(transactionsTable, Priority.ALWAYS);
 
-        VBox.setVgrow(table, Priority.ALWAYS);
-
-        card.getChildren().addAll(headingRow, table);
+        card.getChildren().addAll(
+                headingRow,
+                transactionsTable
+        );
 
         return card;
     }
 
-    // Data class for demonstration transactions
+    // Open the Add Transaction form
+    private void openAddTransactionDialog(VBox parent) {
+
+        AddTransactionDialog transactionDialog =
+                new AddTransactionDialog();
+
+        Optional<Transaction> result =
+                transactionDialog.showDialog(
+                        parent.getScene().getWindow()
+                );
+
+        // Save the transaction and refresh the dashboard
+        result.ifPresent(transaction -> {
+
+            financeManager.addTransaction(transaction);
+
+            refreshDashboard();
+
+        });
+    }
+
+    // Refresh financial totals and transactions table
+    private void refreshDashboard() {
+
+        // Update financial summaries
+        balanceValueLabel.setText(
+                formatCurrency(financeManager.getBalance())
+        );
+
+        incomeValueLabel.setText(
+                formatCurrency(financeManager.getTotalIncome())
+        );
+
+        expenseValueLabel.setText(
+                formatCurrency(financeManager.getTotalExpenses())
+        );
+
+        // Sort transactions newest first
+        financeManager.sortTransactionsByDate();
+
+        // Clear the previous table contents
+        transactionRows.clear();
+
+        DateTimeFormatter dateFormatter =
+                DateTimeFormatter.ofPattern("dd MMM yyyy");
+
+        // Populate the table using actual transactions
+        for (Transaction transaction :
+                financeManager.getTransactions()) {
+
+            String formattedAmount =
+                    formatCurrency(transaction.getAmount());
+
+            if (transaction.getType().equals("Income")) {
+                formattedAmount = "+" + formattedAmount;
+            } else {
+                formattedAmount = "-" + formattedAmount;
+            }
+
+            TransactionRow row = new TransactionRow(
+                    transaction.getDate().format(dateFormatter),
+                    transaction.getDescription(),
+                    transaction.getCategory(),
+                    transaction.getType(),
+                    formattedAmount
+            );
+
+            transactionRows.add(row);
+        }
+    }
+
+    // Format currency using UK pounds
+    private String formatCurrency(BigDecimal amount) {
+
+        NumberFormat currencyFormatter =
+                NumberFormat.getCurrencyInstance(Locale.UK);
+
+        return currencyFormatter.format(amount);
+    }
+
+    // Data class for displaying transactions in the table
     public static class TransactionRow {
 
         private final String date;
