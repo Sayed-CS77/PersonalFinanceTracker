@@ -1,8 +1,8 @@
-
 package com.finance.tracker;
 
 import java.math.BigDecimal;
 import java.text.NumberFormat;
+import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.Optional;
@@ -17,6 +17,7 @@ import javafx.scene.chart.BarChart;
 import javafx.scene.chart.CategoryAxis;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
+import javafx.scene.image.Image;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -32,38 +33,26 @@ import javafx.stage.Stage;
 
 public class FinanceTrackerApp extends Application {
 
-    // ==========================================
-    // APPLICATION FIELDS
-    // ==========================================
-
     private FinanceManager financeManager;
+    private DatabaseManager databaseManager;
 
-    // Dashboard summary labels.
     private Label balanceValueLabel;
-
     private Label incomeValueLabel;
-
     private Label expenseValueLabel;
 
-    // Transactions table.
+    private XYChart.Series<String, Number> dashboardIncomeSeries;
+    private XYChart.Series<String, Number> dashboardExpenseSeries;
+
     private TableView<TransactionRow> transactionsTable;
 
     private final ObservableList<TransactionRow> transactionRows =
             FXCollections.observableArrayList();
 
-
-    // ==========================================
-    // START THE APPLICATION
-    // ==========================================
-
     @Override
     public void start(Stage primaryStage) {
-
-        // Initialise SQLite and repositories.
+        // Initialise the local database and repositories.
         try {
-
-            DatabaseManager databaseManager =
-                    new DatabaseManager();
+            databaseManager = new DatabaseManager();
 
             TransactionRepository transactionRepository =
                     new TransactionRepository(databaseManager);
@@ -75,190 +64,98 @@ public class FinanceTrackerApp extends Application {
                     transactionRepository,
                     budgetRepository
             );
-
         } catch (Exception exception) {
-
             exception.printStackTrace();
 
             Alert alert = new Alert(Alert.AlertType.ERROR);
-
             alert.setTitle("Database Error");
-
-            alert.setHeaderText(
-                    "Personal Finance Tracker could not start"
-            );
-
+            alert.setHeaderText("Personal Finance Tracker could not start");
             alert.setContentText(
                     "The database could not be initialised.\n\n"
                     + exception.getMessage()
             );
-
             alert.showAndWait();
-
             return;
         }
 
-        // Main application layout.
         BorderPane root = new BorderPane();
-
-        // Create sidebar.
-        VBox sidebar = createSidebar(root);
-
-        root.setLeft(sidebar);
-
-        // Display dashboard initially.
+        root.setLeft(createSidebar(root));
         showPage(root, createDashboard());
 
-        // Create scene.
         Scene scene = new Scene(root, 1200, 800);
-
-        // Load dashboard CSS.
-        var stylesheet =
-                getClass().getResource("/css/dashboard.css");
-
+        var stylesheet = getClass().getResource("/css/dashboard.css");
         if (stylesheet != null) {
-
-            scene.getStylesheets().add(
-                    stylesheet.toExternalForm()
-            );
-
+            scene.getStylesheets().add(stylesheet.toExternalForm());
         } else {
-
-            System.out.println(
-                    "Error: dashboard.css could not be found."
-            );
+            System.out.println("Warning: dashboard.css could not be found.");
         }
 
-        // Configure application window.
         primaryStage.setTitle("Personal Finance Tracker");
-
+        var appIcon = getClass().getResource("/images/PersonalFinanceTracker-icon.png");
+        if (appIcon != null) {
+            primaryStage.getIcons().add(new Image(appIcon.toExternalForm()));
+        }
         primaryStage.setScene(scene);
-
         primaryStage.setMinWidth(950);
-
         primaryStage.setMinHeight(650);
-
         primaryStage.show();
     }
 
-
     // ==========================================
-    // NAVIGATION SIDEBAR
+    // NAVIGATION
     // ==========================================
 
     private VBox createSidebar(BorderPane root) {
-
         VBox sidebar = new VBox(12);
-
         sidebar.getStyleClass().add("sidebar");
 
         Label appName = new Label("Finance Tracker");
-
         appName.getStyleClass().add("app-name");
 
-        // Navigation buttons.
-        Button dashboardButton =
-                createNavigationButton("Dashboard", true);
-
-        Button transactionsButton =
-                createNavigationButton("Transactions", false);
-
-        Button budgetsButton =
-                createNavigationButton("Budgets", false);
-
-        Button reportsButton =
-                createNavigationButton("Reports", false);
-
-        Button settingsButton =
-                createNavigationButton("Settings", false);
-
-
-        // ==========================================
-        // DASHBOARD NAVIGATION
-        // ==========================================
+        Button dashboardButton = createNavigationButton("Dashboard", true);
+        Button transactionsButton = createNavigationButton("Transactions", false);
+        Button budgetsButton = createNavigationButton("Budgets", false);
+        Button reportsButton = createNavigationButton("Reports", false);
+        Button settingsButton = createNavigationButton("Settings", false);
 
         dashboardButton.setOnAction(event -> {
-
-            setActiveNavigation(
-                    dashboardButton,
-                    dashboardButton,
-                    transactionsButton,
-                    budgetsButton,
-                    reportsButton,
-                    settingsButton
-            );
-
+            setActiveNavigation(dashboardButton,
+                    dashboardButton, transactionsButton, budgetsButton,
+                    reportsButton, settingsButton);
             showPage(root, createDashboard());
         });
 
-
-        // ==========================================
-        // TRANSACTIONS NAVIGATION
-        // ==========================================
-
         transactionsButton.setOnAction(event -> {
-
-            setActiveNavigation(
-                    transactionsButton,
-                    dashboardButton,
-                    transactionsButton,
-                    budgetsButton,
-                    reportsButton,
-                    settingsButton
-            );
-
-            TransactionsPage transactionsPage =
-                    new TransactionsPage(financeManager);
-
-            showPage(root, transactionsPage);
+            setActiveNavigation(transactionsButton,
+                    dashboardButton, transactionsButton, budgetsButton,
+                    reportsButton, settingsButton);
+            showPage(root, new TransactionsPage(financeManager));
         });
-
-
-        // ==========================================
-        // BUDGETS NAVIGATION
-        // ==========================================
 
         budgetsButton.setOnAction(event -> {
-
-            setActiveNavigation(
-                    budgetsButton,
-                    dashboardButton,
-                    transactionsButton,
-                    budgetsButton,
-                    reportsButton,
-                    settingsButton
-            );
-
-            BudgetPage budgetPage =
-                    new BudgetPage(financeManager);
-
-            showPage(root, budgetPage);
+            setActiveNavigation(budgetsButton,
+                    dashboardButton, transactionsButton, budgetsButton,
+                    reportsButton, settingsButton);
+            showPage(root, new BudgetPage(financeManager));
         });
-
-
-        // ==========================================
-        // REPORTS NAVIGATION
-        // ==========================================
 
         reportsButton.setOnAction(event -> {
-
-            setActiveNavigation(
-                    reportsButton,
-                    dashboardButton,
-                    transactionsButton,
-                    budgetsButton,
-                    reportsButton,
-                    settingsButton
-            );
-
-            ReportsPage reportsPage =
-                    new ReportsPage(financeManager);
-
-            showPage(root, reportsPage);
+            setActiveNavigation(reportsButton,
+                    dashboardButton, transactionsButton, budgetsButton,
+                    reportsButton, settingsButton);
+            showPage(root, new ReportsPage(financeManager));
         });
 
+        settingsButton.setOnAction(event -> {
+            setActiveNavigation(settingsButton,
+                    dashboardButton, transactionsButton, budgetsButton,
+                    reportsButton, settingsButton);
+            showPage(root, new SettingsPage(
+                    financeManager,
+                    databaseManager.getDatabaseFile()
+            ));
+        });
 
-        // Add navigation buttons to the sidebar.
         sidebar.getChildren().addAll(
                 appName,
                 dashboardButton,
@@ -267,533 +164,290 @@ public class FinanceTrackerApp extends Application {
                 reportsButton,
                 settingsButton
         );
-
         return sidebar;
     }
 
-
-    // ==========================================
-    // CREATE A NAVIGATION BUTTON
-    // ==========================================
-
-    private Button createNavigationButton(
-            String text,
-            boolean active) {
-
+    private Button createNavigationButton(String text, boolean active) {
         Button button = new Button(text);
-
         button.getStyleClass().add("nav-button");
-
         if (active) {
-
             button.getStyleClass().add("nav-button-active");
         }
-
         button.setMaxWidth(Double.MAX_VALUE);
-
         return button;
     }
-
-
-    // ==========================================
-    // HIGHLIGHT THE SELECTED NAVIGATION BUTTON
-    // ==========================================
 
     private void setActiveNavigation(
             Button selectedButton,
             Button... navigationButtons) {
-
         for (Button button : navigationButtons) {
-
-            button.getStyleClass().remove(
-                    "nav-button-active"
-            );
+            button.getStyleClass().remove("nav-button-active");
         }
-
-        selectedButton.getStyleClass().add(
-                "nav-button-active"
-        );
+        selectedButton.getStyleClass().add("nav-button-active");
     }
-
-
-    // ==========================================
-    // DISPLAY A PAGE INSIDE A SCROLLABLE AREA
-    // ==========================================
 
     private void showPage(BorderPane root, VBox page) {
-
         ScrollPane scrollPane = new ScrollPane(page);
-
         scrollPane.setFitToWidth(true);
-
-        scrollPane.setHbarPolicy(
-                ScrollPane.ScrollBarPolicy.NEVER
-        );
-
+        scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         root.setCenter(scrollPane);
     }
-
 
     // ==========================================
     // DASHBOARD
     // ==========================================
 
     private VBox createDashboard() {
-
         VBox content = new VBox(22);
-
         content.getStyleClass().add("main-content");
 
-        // Dashboard heading.
         Label title = new Label("Financial Overview");
-
         title.getStyleClass().add("page-title");
 
         Label subtitle = new Label(
                 "Welcome to your personal finance dashboard."
         );
-
         subtitle.getStyleClass().add("subtitle");
-
         VBox heading = new VBox(5, title, subtitle);
 
-
-        // Summary values.
         balanceValueLabel = new Label("£0.00");
-
         incomeValueLabel = new Label("£0.00");
-
         expenseValueLabel = new Label("£0.00");
 
-
-        // Summary cards.
         HBox summaryCards = new HBox(15);
-
         VBox balanceCard = createSummaryCard(
-                "Total Balance",
-                balanceValueLabel,
-                "All recorded transactions"
-        );
-
+                "Total Balance", balanceValueLabel, "All recorded transactions");
         VBox incomeCard = createSummaryCard(
-                "Total Income",
-                incomeValueLabel,
-                "All recorded income"
-        );
-
+                "Total Income", incomeValueLabel, "All recorded income");
         VBox expenseCard = createSummaryCard(
-                "Total Expenses",
-                expenseValueLabel,
-                "All recorded expenses"
-        );
+                "Total Expenses", expenseValueLabel, "All recorded expenses");
 
-        summaryCards.getChildren().addAll(
-                balanceCard,
-                incomeCard,
-                expenseCard
-        );
-
+        summaryCards.getChildren().addAll(balanceCard, incomeCard, expenseCard);
         for (Node card : summaryCards.getChildren()) {
-
             HBox.setHgrow(card, Priority.ALWAYS);
         }
 
-
-        // Chart.
         VBox chartCard = createChartCard();
-
-        // Recent transactions.
         VBox transactionsCard = createTransactionsCard();
 
         content.getChildren().addAll(
-                heading,
-                summaryCards,
-                chartCard,
-                transactionsCard
-        );
+                heading, summaryCards, chartCard, transactionsCard);
 
-        // Load current financial information.
         refreshDashboard();
-
         return content;
     }
 
-
-    // ==========================================
-    // SUMMARY CARDS
-    // ==========================================
-
-    private VBox createSummaryCard(
-            String title,
-            Label value,
-            String note) {
-
+    private VBox createSummaryCard(String title, Label value, String note) {
         VBox card = new VBox(12);
-
         card.getStyleClass().add("card");
 
         Label cardTitle = new Label(title);
-
         cardTitle.getStyleClass().add("card-title");
-
         value.getStyleClass().add("card-value");
 
         Label cardNote = new Label(note);
-
         cardNote.getStyleClass().add("card-note");
 
-        card.getChildren().addAll(
-                cardTitle,
-                value,
-                cardNote
-        );
-
+        card.getChildren().addAll(cardTitle, value, cardNote);
         return card;
     }
 
-
-    // ==========================================
-    // INCOME AND EXPENSES CHART
-    // ==========================================
-
+    // The chart now uses real transactions for the most recent six months.
     private VBox createChartCard() {
-
         VBox card = new VBox(15);
-
         card.getStyleClass().add("card");
 
-        Label title = new Label(
-                "Income vs Expenses (illustrative data)"
-        );
-
+        Label title = new Label("Income vs Expenses — Last 6 Months");
         title.getStyleClass().add("section-title");
 
         CategoryAxis xAxis = new CategoryAxis();
-
         xAxis.setLabel("Month");
 
         NumberAxis yAxis = new NumberAxis();
-
         yAxis.setLabel("Amount (£)");
+        yAxis.setForceZeroInRange(true);
 
-        BarChart<String, Number> chart =
-                new BarChart<>(xAxis, yAxis);
-
+        BarChart<String, Number> chart = new BarChart<>(xAxis, yAxis);
         chart.setLegendVisible(true);
-
         chart.setAnimated(false);
+        chart.setPrefHeight(300);
+        chart.setCategoryGap(24);
+        chart.setBarGap(5);
 
-        chart.setPrefHeight(280);
+        dashboardIncomeSeries = new XYChart.Series<>();
+        dashboardIncomeSeries.setName("Income");
 
-        chart.setCategoryGap(30);
+        dashboardExpenseSeries = new XYChart.Series<>();
+        dashboardExpenseSeries.setName("Expenses");
 
+        YearMonth currentMonth = YearMonth.now();
+        DateTimeFormatter monthFormatter = DateTimeFormatter.ofPattern("MMM yy");
 
-        // Illustrative income data.
-        XYChart.Series<String, Number> incomeSeries =
-                new XYChart.Series<>();
+        for (int offset = 5; offset >= 0; offset--) {
+            YearMonth month = currentMonth.minusMonths(offset);
+            String monthLabel = month.format(monthFormatter);
 
-        incomeSeries.setName("Income");
+            BigDecimal monthlyIncome = financeManager.getMonthlyIncome(month);
+            BigDecimal monthlyExpenses = financeManager.getMonthlyExpenses(month);
 
-        incomeSeries.getData().add(
-                new XYChart.Data<>("September", 3500)
+            dashboardIncomeSeries.getData().add(
+                    new XYChart.Data<>(monthLabel, monthlyIncome.doubleValue()));
+            dashboardExpenseSeries.getData().add(
+                    new XYChart.Data<>(monthLabel, monthlyExpenses.doubleValue()));
+        }
+
+        chart.getData().addAll(dashboardIncomeSeries, dashboardExpenseSeries);
+
+        Label chartNote = new Label(
+                "Based on your saved transactions. Months without transactions show £0.00."
         );
+        chartNote.getStyleClass().add("card-note");
 
-        incomeSeries.getData().add(
-                new XYChart.Data<>("October", 4200)
-        );
-
-        incomeSeries.getData().add(
-                new XYChart.Data<>("November", 3900)
-        );
-
-        incomeSeries.getData().add(
-                new XYChart.Data<>("December", 5500)
-        );
-
-
-        // Illustrative expense data.
-        XYChart.Series<String, Number> expenseSeries =
-                new XYChart.Series<>();
-
-        expenseSeries.setName("Expenses");
-
-        expenseSeries.getData().add(
-                new XYChart.Data<>("September", 1800)
-        );
-
-        expenseSeries.getData().add(
-                new XYChart.Data<>("October", 2200)
-        );
-
-        expenseSeries.getData().add(
-                new XYChart.Data<>("November", 1600)
-        );
-
-        expenseSeries.getData().add(
-                new XYChart.Data<>("December", 1250)
-        );
-
-        chart.getData().add(incomeSeries);
-
-        chart.getData().add(expenseSeries);
-
-        card.getChildren().addAll(title, chart);
-
+        card.getChildren().addAll(title, chart, chartNote);
         return card;
     }
 
-
     // ==========================================
-    // RECENT TRANSACTIONS TABLE
+    // RECENT TRANSACTIONS
     // ==========================================
 
     private VBox createTransactionsCard() {
-
         VBox card = new VBox(15);
-
         card.getStyleClass().add("card");
 
         Label title = new Label("Recent Transactions");
-
         title.getStyleClass().add("section-title");
 
         transactionsTable = new TableView<>();
-
         transactionsTable.setPlaceholder(
-                new Label(
-                        "No transactions yet. "
-                        + "Select + Add Transaction to begin."
-                )
-        );
-
+                new Label("No transactions yet. Select + Add Transaction to begin."));
         transactionsTable.setColumnResizePolicy(
-                TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN
-        );
+                TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
 
-
-        // Date column.
         TableColumn<TransactionRow, String> dateColumn =
                 new TableColumn<>("Date");
+        dateColumn.setCellValueFactory(new PropertyValueFactory<>("date"));
 
-        dateColumn.setCellValueFactory(
-                new PropertyValueFactory<>("date")
-        );
-
-
-        // Description column.
         TableColumn<TransactionRow, String> descriptionColumn =
                 new TableColumn<>("Description");
-
         descriptionColumn.setCellValueFactory(
-                new PropertyValueFactory<>("description")
-        );
+                new PropertyValueFactory<>("description"));
 
-
-        // Category column.
         TableColumn<TransactionRow, String> categoryColumn =
                 new TableColumn<>("Category");
+        categoryColumn.setCellValueFactory(new PropertyValueFactory<>("category"));
 
-        categoryColumn.setCellValueFactory(
-                new PropertyValueFactory<>("category")
-        );
-
-
-        // Type column.
         TableColumn<TransactionRow, String> typeColumn =
                 new TableColumn<>("Type");
+        typeColumn.setCellValueFactory(new PropertyValueFactory<>("type"));
 
-        typeColumn.setCellValueFactory(
-                new PropertyValueFactory<>("type")
-        );
-
-
-        // Amount column.
         TableColumn<TransactionRow, String> amountColumn =
                 new TableColumn<>("Amount");
+        amountColumn.setCellValueFactory(new PropertyValueFactory<>("amount"));
 
-        amountColumn.setCellValueFactory(
-                new PropertyValueFactory<>("amount")
-        );
-
-
-        // Add table columns.
         transactionsTable.getColumns().addAll(
-                dateColumn,
-                descriptionColumn,
-                categoryColumn,
-                typeColumn,
-                amountColumn
-        );
-
+                dateColumn, descriptionColumn, categoryColumn, typeColumn, amountColumn);
         transactionsTable.setItems(transactionRows);
 
-
-        // Add transaction button.
         Button addButton = new Button("+ Add Transaction");
-
         addButton.getStyleClass().add("primary-button");
+        addButton.setOnAction(event -> openAddTransactionDialog(card));
 
-        addButton.setOnAction(
-                event -> openAddTransactionDialog(card)
-        );
-
-
-        HBox headingRow = new HBox(
-                15,
-                title,
-                addButton
-        );
-
+        HBox headingRow = new HBox(15, title, addButton);
         headingRow.setAlignment(Pos.CENTER_LEFT);
-
         HBox.setHgrow(title, Priority.ALWAYS);
-
         VBox.setVgrow(transactionsTable, Priority.ALWAYS);
 
-        card.getChildren().addAll(
-                headingRow,
-                transactionsTable
-        );
-
+        card.getChildren().addAll(headingRow, transactionsTable);
         return card;
     }
 
-
-    // ==========================================
-    // ADD TRANSACTION DIALOG
-    // ==========================================
-
     private void openAddTransactionDialog(VBox parent) {
+        AddTransactionDialog transactionDialog = new AddTransactionDialog();
+        Optional<Transaction> result = transactionDialog.showDialog(
+                parent.getScene().getWindow());
 
-        AddTransactionDialog transactionDialog =
-                new AddTransactionDialog();
-
-        Optional<Transaction> result =
-                transactionDialog.showDialog(
-                        parent.getScene().getWindow()
-                );
-
-
-        // Save the transaction and refresh the dashboard.
         result.ifPresent(transaction -> {
-
             try {
-
                 financeManager.addTransaction(transaction);
-
                 refreshDashboard();
-
             } catch (IllegalStateException exception) {
-
                 exception.printStackTrace();
-
                 Alert alert = new Alert(Alert.AlertType.ERROR);
-
                 alert.setTitle("Transaction Error");
-
-                alert.setHeaderText(
-                        "Could not save the transaction"
-                );
-
-                alert.setContentText(
-                        exception.getMessage()
-                );
-
+                alert.setHeaderText("Could not save the transaction");
+                alert.setContentText(exception.getMessage());
                 alert.showAndWait();
             }
         });
     }
 
-
-    // ==========================================
-    // REFRESH DASHBOARD
-    // ==========================================
-
     private void refreshDashboard() {
+        balanceValueLabel.setText(formatCurrency(financeManager.getBalance()));
+        incomeValueLabel.setText(formatCurrency(financeManager.getTotalIncome()));
+        expenseValueLabel.setText(formatCurrency(financeManager.getTotalExpenses()));
 
-        // Update financial summaries.
-        balanceValueLabel.setText(
-                formatCurrency(financeManager.getBalance())
-        );
-
-        incomeValueLabel.setText(
-                formatCurrency(financeManager.getTotalIncome())
-        );
-
-        expenseValueLabel.setText(
-                formatCurrency(financeManager.getTotalExpenses())
-        );
-
-
-        // Sort transactions newest first.
         financeManager.sortTransactionsByDate();
-
-        // Clear the previous table contents.
         transactionRows.clear();
+        refreshDashboardChart();
 
         DateTimeFormatter dateFormatter =
                 DateTimeFormatter.ofPattern("dd MMM yyyy");
 
-
-        // Populate the table using actual transactions.
-        for (Transaction transaction :
-                financeManager.getTransactions()) {
-
-            String formattedAmount =
-                    formatCurrency(transaction.getAmount());
-
+        for (Transaction transaction : financeManager.getTransactions()) {
+            String formattedAmount = formatCurrency(transaction.getAmount());
             if (transaction.getType().equals("Income")) {
-
                 formattedAmount = "+" + formattedAmount;
-
             } else {
-
                 formattedAmount = "-" + formattedAmount;
             }
 
-
-            TransactionRow row = new TransactionRow(
+            transactionRows.add(new TransactionRow(
                     transaction.getDate().format(dateFormatter),
                     transaction.getDescription(),
                     transaction.getCategory(),
                     transaction.getType(),
                     formattedAmount
-            );
-
-            transactionRows.add(row);
+            ));
         }
     }
 
+    // Refresh the live six-month chart whenever dashboard data changes.
+    private void refreshDashboardChart() {
+        if (dashboardIncomeSeries == null || dashboardExpenseSeries == null) {
+            return;
+        }
 
-    // ==========================================
-    // CURRENCY FORMATTING
-    // ==========================================
+        dashboardIncomeSeries.getData().clear();
+        dashboardExpenseSeries.getData().clear();
 
-    private String formatCurrency(BigDecimal amount) {
+        YearMonth currentMonth = YearMonth.now();
+        DateTimeFormatter monthFormatter = DateTimeFormatter.ofPattern("MMM yy");
 
-        NumberFormat currencyFormatter =
-                NumberFormat.getCurrencyInstance(Locale.UK);
+        for (int offset = 5; offset >= 0; offset--) {
+            YearMonth month = currentMonth.minusMonths(offset);
+            String monthLabel = month.format(monthFormatter);
 
-        return currencyFormatter.format(amount);
+            BigDecimal monthlyIncome = financeManager.getMonthlyIncome(month);
+            BigDecimal monthlyExpenses = financeManager.getMonthlyExpenses(month);
+
+            dashboardIncomeSeries.getData().add(
+                    new XYChart.Data<>(monthLabel, monthlyIncome.doubleValue()));
+            dashboardExpenseSeries.getData().add(
+                    new XYChart.Data<>(monthLabel, monthlyExpenses.doubleValue()));
+        }
     }
 
-
-    // ==========================================
-    // TRANSACTION TABLE ROW DATA CLASS
-    // ==========================================
+    private String formatCurrency(BigDecimal amount) {
+        return NumberFormat.getCurrencyInstance(Locale.UK).format(amount);
+    }
 
     public static class TransactionRow {
-
         private final String date;
-
         private final String description;
-
         private final String category;
-
         private final String type;
-
         private final String amount;
-
 
         public TransactionRow(
                 String date,
@@ -801,47 +455,21 @@ public class FinanceTrackerApp extends Application {
                 String category,
                 String type,
                 String amount) {
-
             this.date = date;
-
             this.description = description;
-
             this.category = category;
-
             this.type = type;
-
             this.amount = amount;
         }
 
-
-        public String getDate() {
-            return date;
-        }
-
-        public String getDescription() {
-            return description;
-        }
-
-        public String getCategory() {
-            return category;
-        }
-
-        public String getType() {
-            return type;
-        }
-
-        public String getAmount() {
-            return amount;
-        }
+        public String getDate() { return date; }
+        public String getDescription() { return description; }
+        public String getCategory() { return category; }
+        public String getType() { return type; }
+        public String getAmount() { return amount; }
     }
 
-
-    // ==========================================
-    // APPLICATION ENTRY POINT
-    // ==========================================
-
     public static void main(String[] args) {
-
         launch(args);
     }
 }

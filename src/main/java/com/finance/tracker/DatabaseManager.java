@@ -1,4 +1,3 @@
-
 package com.finance.tracker;
 
 import java.nio.file.Files;
@@ -12,23 +11,19 @@ import java.sql.Statement;
 public class DatabaseManager {
 
     private final String jdbcUrl;
+    private final Path databaseFile;
 
     public DatabaseManager() {
-
         try {
             String localAppData = System.getenv("LOCALAPPDATA");
-
             Path databaseDirectory;
 
             if (localAppData != null && !localAppData.isBlank()) {
-
                 databaseDirectory = Paths.get(
                         localAppData,
                         "PersonalFinanceTracker"
                 );
-
             } else {
-
                 databaseDirectory = Paths.get(
                         System.getProperty("user.home"),
                         ".personal-finance-tracker"
@@ -36,19 +31,14 @@ public class DatabaseManager {
             }
 
             Files.createDirectories(databaseDirectory);
-
-            Path databaseFile =
-                    databaseDirectory.resolve("finance.db");
-
+            databaseFile = databaseDirectory.resolve("finance.db");
             jdbcUrl = "jdbc:sqlite:" + databaseFile.toAbsolutePath();
 
             initializeDatabase();
 
             System.out.println("Database initialized successfully.");
             System.out.println("Database location: " + databaseFile);
-
         } catch (Exception exception) {
-
             throw new IllegalStateException(
                     "Could not initialize the finance database.",
                     exception
@@ -56,15 +46,16 @@ public class DatabaseManager {
         }
     }
 
-    // Open a connection to SQLite.
     public Connection getConnection() throws SQLException {
-
         return DriverManager.getConnection(jdbcUrl);
     }
 
-    // Create the database tables if they do not already exist.
-    private void initializeDatabase() throws SQLException {
+    /** Returns the full path to the user's local database file. */
+    public Path getDatabaseFile() {
+        return databaseFile;
+    }
 
+    private void initializeDatabase() throws SQLException {
         String createTransactionsTable = """
                 CREATE TABLE IF NOT EXISTS transactions (
                     id INTEGER PRIMARY KEY,
@@ -87,9 +78,7 @@ public class DatabaseManager {
 
         try (Connection connection = getConnection();
              Statement statement = connection.createStatement()) {
-
             statement.executeUpdate(createTransactionsTable);
-
             statement.executeUpdate(createBudgetsTable);
         }
     }
