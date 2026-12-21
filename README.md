@@ -1,79 +1,49 @@
+
 # Personal Finance Tracker
 
-A Java 25 desktop application for recording income and expenses, managing monthly budgets, and reviewing personal financial reports. The application uses JavaFX for its graphical interface and SQLite for local data storage.
+A Java desktop application for managing personal income, expenses, monthly budgets and financial reports.
 
-**Current release:** [1.0.0 — Windows](https://github.com/Sayed-CS77/PersonalFinanceTracker/releases/tag/v1.0.0)
+**Latest release:** [Personal Finance Tracker 1.0.0](https://github.com/Sayed-CS77/PersonalFinanceTracker/releases/tag/v1.0.0)
 
 ## Features
 
-- **Financial dashboard** — view total balance, recorded income and expenses, recent transactions, and an income-versus-expenses chart based on saved transactions.
-- **Transaction management** — add income and expenses, view records, search and filter transactions, and delete records.
-- **Monthly budgets** — create or update category budgets and review spending against the budget.
-- **Financial reports** — review monthly financial summaries and category spending breakdowns.
-- **Report exports** — export report data to CSV and PDF.
-- **Local data storage** — save transactions and budgets in an SQLite database on the user's computer.
-- **Settings and backups** — view application and database information and create a database backup.
-- **Windows desktop integration** — installer with a custom application icon, Desktop shortcut, Start Menu shortcut, and bundled Java runtime.
+- Financial dashboard with balance, income and expense summaries.
+- Add, view, search, filter and delete transactions.
+- Create and manage monthly budgets.
+- Monthly financial reports and category spending summaries.
+- Export reports to CSV and PDF.
+- SQLite database for persistent local storage.
+- Settings page with database information and backup functionality.
+- Custom application icon.
+- Standalone Windows installer with a bundled Java runtime.
 
-## Download and install (Windows)
+## Download and Installation
 
-1. Open the [Personal Finance Tracker 1.0.0 release](https://github.com/Sayed-CS77/PersonalFinanceTracker/releases/tag/v1.0.0).
-2. Under **Assets**, download **Personal.Finance.Tracker-1.0.0.exe**.
-3. Double-click the downloaded installer and follow the installation prompts.
-4. Start Personal Finance Tracker from the Desktop shortcut or Windows Start Menu.
+1. Visit the [GitHub Releases page](https://github.com/Sayed-CS77/PersonalFinanceTracker/releases).
+2. Download `Personal.Finance.Tracker-1.0.0.exe`.
+3. Double-click the installer and follow the instructions.
+4. Launch the application from the Desktop or Start Menu.
 
-The Windows installer includes the Java runtime used by the application. A separate Java installation is not required to run the released installer.
+A separate Java installation is not required.
 
-## Personal data and backups
+## Database and Backups
 
-The application stores its database locally. On Windows, the default database file is:
+The application stores financial records locally.
+
+Default Windows database location:
 
 `%LOCALAPPDATA%\PersonalFinanceTracker\finance.db`
 
-The database contains the application's saved transactions and monthly budgets.
-
-To make a backup:
+To create a backup:
 
 1. Open Personal Finance Tracker.
-2. Select **Settings**.
-3. Under **Local Data Storage**, select **Create Database Backup**.
-4. Choose a safe location and save the `.db` backup file.
+2. Go to Settings.
+3. Select Create Database Backup.
+4. Choose a safe location and save the `.db` file.
 
-Keep backups somewhere separate from the application installation folder. Do not upload a personal database or backup to the public GitHub repository. Make a backup before moving to another computer or making significant system changes.
+Keep backups separate from the application installation folder. Never upload personal financial records to this public repository.
 
-## Development setup
-
-### Requirements
-
-- JDK 25.
-- Eclipse IDE with Maven integration, or another Java IDE with Maven support.
-- Internet access for Maven to download project dependencies on the first build.
-
-### Import into Eclipse
-
-1. Clone or download this repository.
-2. In Eclipse, select **File → Import → Maven → Existing Maven Projects**.
-3. Select the project folder containing `pom.xml`.
-4. Finish the import.
-5. Right-click the project and choose **Maven → Update Project**.
-
-### Build
-
-From a terminal with Maven installed:
-
-`mvn package`
-
-In Eclipse, the equivalent is **Right-click project → Run As → Maven build...**, then enter `package` in the **Goals** field.
-
-### Run from Eclipse
-
-The JavaFX Maven plugin is configured in `pom.xml`. In Eclipse, choose **Run As → Maven build...** and use:
-
-`javafx:run`
-
-The desktop UI entry point is `com.finance.tracker.FinanceTrackerApp`. `com.finance.tracker.AppLauncher` is the dedicated launcher used when packaging the standalone desktop application.
-
-## Technology
+## Technologies
 
 - Java 25
 - JavaFX 25.0.1
@@ -81,7 +51,37 @@ The desktop UI entry point is `com.finance.tracker.FinanceTrackerApp`. `com.fina
 - SQLite JDBC 3.50.3.0
 - Apache PDFBox 3.0.8
 
-## Repository structure
+## Development Setup
+
+### Requirements
+
+- JDK 25
+- Eclipse IDE or another Java IDE
+- Maven
+
+### Import into Eclipse
+
+1. Select File → Import.
+2. Choose Maven → Existing Maven Projects.
+3. Select the folder containing `pom.xml`.
+4. Finish the import.
+5. Right-click the project and select Maven → Update Project.
+
+### Build the application
+
+Run:
+
+`mvn package`
+
+### Run the JavaFX application
+
+Run the Maven goal:
+
+`javafx:run`
+
+The graphical application entry point is `com.finance.tracker.FinanceTrackerApp`.
+
+## Repository Structure
 
 ```text
 PersonalFinanceTracker/
@@ -96,8 +96,6 @@ PersonalFinanceTracker/
             └── images/
 ```
 
-Generated build output and local application data are not source files and should not be committed to the repository.
+## Releases
 
-## Release notes
-
-See the [GitHub Releases page](https://github.com/Sayed-CS77/PersonalFinanceTracker/releases) for published versions and downloadable installers.
+Visit the [GitHub Releases page](https://github.com/Sayed-CS77/PersonalFinanceTracker/releases) to download the latest Windows installer.
